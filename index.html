@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFE14D">
+<title>Prediccions 2027</title>
+<meta name="claude:search" content="Joc de prediccions de Cap d'Any per a una colla d'amics. Cada jugador respon targetes animades amb preguntes de sí o no, números i persones, i pot canviar les respostes fins a la data límit. Estil groc i colorit amb confeti, botons grossos i targetes apilades, semblant a una app de swipe.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap">
+<style>
+/* ============ Prediccions 2027 · estil Confeti ============ */
+:root{
+  --ink:#1A1033; --ink2:#4A3F66; --yellow:#FFE14D; --pink:#FF5C93; --violet:#6B3BFF;
+  --mint:#3DD9A4; --white:#FFFFFF; --cream:#FFF6C2;
+  --r-card:28px; --r-btn:22px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--yellow);color:var(--ink);font-family:'Bricolage Grotesque',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;color:var(--ink);cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+.app{position:relative;max-width:430px;min-height:100dvh;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;overflow:hidden}
+.deco{position:fixed;inset:0;pointer-events:none;z-index:0}
+.deco i{position:absolute;display:block;border-radius:2px}
+.app > *{position:relative;z-index:1}
+
+/* capçalera */
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:14px}
+.me{display:flex;align-items:center;gap:10px;min-width:0}
+.avatar{position:relative;width:40px;height:40px;flex-shrink:0}
+.avatar .hat{position:absolute;left:7px;top:-18px}
+.avatar .face{width:40px;height:40px;border-radius:50%;background:var(--violet);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;border:2px solid var(--ink)}
+.me small{display:block;font-size:13px;font-weight:600}
+.me b{display:block;font-size:18px;font-weight:800;letter-spacing:-.02em}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--white);border:2px solid var(--ink);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+.chip.err{background:var(--pink)}
+.iconbtn{width:44px;height:44px;border-radius:14px;border:2px solid var(--ink);background:var(--white);display:flex;align-items:center;justify-content:center;box-shadow:3px 3px 0 var(--ink);flex-shrink:0}
+.iconbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+
+/* progrés */
+.progress{display:flex;align-items:center;gap:10px}
+.bar{flex:1;height:14px;background:var(--white);border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.bar > span{display:block;height:100%;background:var(--pink);transition:width .5s cubic-bezier(.3,1.4,.5,1)}
+.progress b{font-size:15px;font-weight:800;min-width:42px;text-align:right}
+
+/* pila de targetes */
+.stack{flex:1;position:relative;min-height:440px;margin-top:6px}
+.stack .back1,.stack .back2{position:absolute;border:2px solid var(--ink);border-radius:var(--r-card)}
+.stack .back2{inset:22px 18px 0 18px;background:var(--mint);transform:rotate(5deg)}
+.stack .back1{inset:12px 10px 6px 10px;background:var(--violet);transform:rotate(-4deg)}
+.card{position:absolute;inset:0 0 14px 0;background:var(--white);border:3px solid var(--ink);border-radius:var(--r-card);box-shadow:6px 6px 0 var(--ink);padding:22px;display:flex;flex-direction:column;gap:14px;touch-action:pan-y;will-change:transform}
+.card.enter{animation:enter .45s cubic-bezier(.2,1.3,.4,1)}
+.card.enter-back{animation:enterBack .45s cubic-bezier(.2,1.3,.4,1)}
+.card.out-right{transition:transform .32s ease-in,opacity .32s;transform:translateX(130%) rotate(18deg);opacity:0}
+.card.out-left{transition:transform .32s ease-in,opacity .32s;transform:translateX(-130%) rotate(-18deg);opacity:0}
+.card.out-up{transition:transform .32s ease-in,opacity .32s;transform:translateY(-40%) scale(.9);opacity:0}
+@keyframes enter{from{transform:translateY(60px) scale(.9) rotate(-4deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes enterBack{from{transform:translateX(-60px) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+.card-top{display:flex;justify-content:space-between;align-items:center}
+.cat{border:2px solid var(--ink);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.qnum{font-size:13px;font-weight:600}
+.q{margin:0;font-size:30px;line-height:1.06;font-weight:800;letter-spacing:-.03em;text-align:center}
+.hint{margin:0;font-size:15px;line-height:1.4;text-align:center;color:var(--ink2)}
+.illo{align-self:center}
+.swipehint{margin-top:auto;display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--ink2)}
+.stamp{position:absolute;top:26px;padding:6px 14px;border:3px solid var(--ink);border-radius:14px;font-size:26px;font-weight:800;opacity:0;pointer-events:none}
+.stamp.si{right:22px;background:var(--pink);transform:rotate(12deg)}
+.stamp.no{left:22px;background:var(--white);transform:rotate(-12deg)}
+
+/* botons grossos */
+.big{height:64px;border:3px solid var(--ink);border-radius:var(--r-btn);background:var(--white);box-shadow:4px 4px 0 var(--ink);font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .08s,box-shadow .08s,background .2s}
+.big:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.big.on,.big.primary{background:var(--pink)}
+.big.dark{background:var(--ink);color:var(--yellow)}
+.big:disabled{opacity:.5;cursor:default}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pop{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.12) rotate(-2deg)}100%{transform:scale(1)}}
+
+/* número */
+.num{display:flex;align-items:baseline;justify-content:center;gap:6px;margin-top:auto}
+.num output{font-size:68px;line-height:1;font-weight:800;letter-spacing:-.05em}
+.num span{font-size:22px;font-weight:800}
+.range{width:100%;accent-color:var(--pink);height:30px;margin:0}
+.rangelbl{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--ink2);margin-top:-6px}
+.steppers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stepper{height:52px;border:2px solid var(--ink);border-radius:18px;background:var(--cream);font-size:26px;font-weight:800}
+.stepper:active{background:var(--yellow)}
+
+/* persones */
+.people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:auto;overflow:auto;max-height:280px;padding:2px}
+.person{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 10px;border:2px solid var(--ink);border-radius:16px;background:var(--white);font-size:16px;font-weight:600;text-align:left;transition:background .2s,transform .1s}
+.person:active{transform:scale(.97)}
+.person.on{background:var(--pink);box-shadow:3px 3px 0 var(--ink)}
+.dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0}
+
+/* navegació */
+.nav{display:flex;justify-content:space-between;align-items:center}
+.link{background:none;border:none;font-size:15px;font-weight:800;padding:10px 4px;display:inline-flex;align-items:center;gap:4px;min-height:44px}
+.link:disabled{opacity:.35}
+.foot{margin:0;text-align:center;font-size:13px;font-weight:600}
+
+/* resum */
+h1.title{margin:0;font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.03em}
+.sub{margin:6px 0 0;font-size:15px;font-weight:600}
+.count{background:var(--ink);color:#fff;border-radius:24px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;box-shadow:6px 6px 0 var(--pink)}
+.count .lbl{font-size:13px;font-weight:600;color:var(--yellow);text-transform:uppercase;letter-spacing:.08em}
+.count .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
+.count .grid div{display:flex;flex-direction:column}
+.count .grid b{font-size:34px;font-weight:800;line-height:1}
+.count .grid b.s{color:var(--pink)}
+.count .grid small{font-size:12px}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:12px;min-height:56px;background:var(--white);border:2px solid var(--ink);border-radius:18px;padding:8px 14px;text-align:left;width:100%}
+.item.pending{background:var(--cream);border-style:dashed}
+.item .t{flex:1;min-width:0;font-size:15px;font-weight:600;line-height:1.25}
+.item .k{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);flex-shrink:0}
+.pill{border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.privacy{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+
+/* intro / fet / bloquejat */
+.hero{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.hero .bigav{position:relative;width:96px;height:96px;margin-bottom:24px}
+.hero .bigav .face{width:96px;height:96px;font-size:42px;border-width:3px}
+.hero .bigav .hat{left:22px;top:-40px}
+.rules{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.rules li{display:flex;align-items:center;gap:12px;background:var(--white);border:2px solid var(--ink);border-radius:18px;padding:12px 14px;font-size:15px;font-weight:600}
+.rules li span.n{width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+.banner{background:var(--ink);color:var(--yellow);border-radius:14px;padding:8px 12px;font-size:13px;font-weight:600;text-align:center}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--rot));}}
+.wiggle{animation:wiggle 1.6s ease-in-out infinite}
+@keyframes wiggle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="deco" aria-hidden="true">
+  <i style="left:6%;top:15%;width:14px;height:6px;background:#FF5C93;transform:rotate(-30deg)"></i>
+  <i style="left:85%;top:11%;width:10px;height:10px;background:#6B3BFF;border-radius:50%"></i>
+  <i style="left:90%;top:26%;width:16px;height:6px;background:#1A1033;transform:rotate(40deg)"></i>
+  <i style="left:3%;top:66%;width:12px;height:12px;background:#3DD9A4;transform:rotate(20deg)"></i>
+  <i style="left:92%;top:74%;width:14px;height:6px;background:#FF5C93;transform:rotate(70deg)"></i>
+  <i style="left:47%;top:4%;width:8px;height:8px;background:#3DD9A4;border-radius:50%"></i>
+</div>
+<main class="app" id="app" aria-live="polite"></main>
+
+<script>
+/* =========================================================
+   CONFIGURACIÓ
+   API_URL: l'URL de l'Apps Script desplegat (acaba en /exec).
+   Si és buit, o l'enllaç no porta ?u=..., l'app funciona en
+   mode demo amb preguntes de prova (no es desa res).
+   ========================================================= */
+const API_URL = '';
+const DEADLINE_FALLBACK = '2027-01-01T23:59:59+01:00';
+
+/* ---------- dades de demo ---------- */
+const DEMO = {
+  player: { name: 'Roger' },
+  players: ['Roger','Anna','Pau','Laia','Marc','Júlia'].map(n => ({ name: n })),
+  questions: [
+    { id:'1', type:'sino',    cat:'Esport',  text:'El Barça guanyarà la Lliga 2026-27?', hint:"Es resol quan s'acabi la temporada." },
+    { id:'2', type:'persona', cat:'Colla',   text:'Qui es casarà o es prometrà primer?', hint:'Pot ser que no passi… però tria algú!' },
+    { id:'3', type:'numero',  cat:'Món',     text:'Quant valdrà un bitcoin el 31/12/2027?', hint:'En dòlars, a mitjanit.', min:0, max:300000, step:1000, unit:'$' },
+    { id:'4', type:'sino',    cat:'Colla',   text:'Farem un viatge tots junts el 2027?', hint:'Tota la colla, mínim una nit fora.' },
+    { id:'5', type:'persona', cat:'Colla',   text:'Qui canviarà de feina aquest any?', hint:'' },
+    { id:'6', type:'numero',  cat:'Clima',   text:'Quina temperatura màxima farà a Barcelona el 31/12/2027?', hint:'Segons el Meteocat.', min:-5, max:30, step:1, unit:'°C' },
+    { id:'7', type:'sino',    cat:'Món',     text:'Hi haurà eleccions generals anticipades a Espanya el 2027?', hint:'' },
+    { id:'8', type:'numero',  cat:'Colla',   text:'Quants sopars de colla farem el 2027?', hint:'Amb almenys 4 persones.', min:0, max:52, step:1, unit:'sopars' },
+    { id:'9', type:'persona', cat:'Festa',   text:"Qui arribarà més tard al sopar de Cap d'Any 2027?", hint:'' },
+    { id:'10',type:'sino',    cat:'Tecnologia', text:'Algú de la colla es comprarà un cotxe elèctric?', hint:'' },
+    { id:'11',type:'numero',  cat:'Esport',  text:'Quants km correrà el Roger el 2027?', hint:'Segons Strava.', min:0, max:5000, step:50, unit:'km' },
+    { id:'12',type:'persona', cat:'Festa',   text:"Qui serà el primer a dormir-se la nit de Cap d'Any?", hint:'Abans de les 3 de la matinada compta doble.' }
+  ],
+  answers: {}
+};
+
+/* ---------- estat ---------- */
+const S = {
+  demo: true, token: null, player: null, players: [], questions: [], answers: {},
+  deadline: new Date(DEADLINE_FALLBACK), skew: 0,
+  view: 'loading', idx: 0, saving: 0, saveErr: false, numDraft: null, busy: false, error: ''
+};
+const CAT_COLORS = { 'Esport':'#3DD9A4','Colla':'#FF5C93','Món':'#FFE14D','Clima':'#9FD8FF','Festa':'#FFB86B','Tecnologia':'#C9B6FF' };
+const DOT_COLORS = ['#FF5C93','#3DD9A4','#6B3BFF','#FFB86B','#9FD8FF','#FFE14D','#C9B6FF','#FF8A7A'];
+const $app = document.getElementById('app');
+
+/* ---------- utilitats ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now = () => new Date(Date.now() + S.skew);
+const locked = () => now() >= S.deadline;
+const fmtNum = n => Number(n).toLocaleString('ca-ES');
+const answeredCount = () => S.questions.filter(q => S.answers[q.id] !== undefined && S.answers[q.id] !== '').length;
+const firstPending = () => { const i = S.questions.findIndex(q => S.answers[q.id] === undefined || S.answers[q.id] === ''); return i; };
+const initial = n => esc(String(n || '?').trim().charAt(0).toUpperCase());
+function fmtAnswer(q, v) {
+  if (v === undefined || v === '') return '';
+  if (q.type === 'sino') return v === 'si' ? 'Sí' : 'No';
+  if (q.type === 'numero') return fmtNum(v) + (q.unit ? ' ' + q.unit : '');
+  return String(v);
+}
+function catColor(c) { return CAT_COLORS[c] || '#FFFFFF'; }
+function dotColor(name) { const i = S.players.findIndex(p => p.name === name); return DOT_COLORS[(i < 0 ? 0 : i) % DOT_COLORS.length]; }
+function parts(ms) {
+  ms = Math.max(0, ms);
+  const s = Math.floor(ms / 1000);
+  return { d: Math.floor(s / 86400), h: Math.floor(s % 86400 / 3600), m: Math.floor(s % 3600 / 60), s: s % 60 };
+}
+const pad = n => String(n).padStart(2, '0');
+
+/* ---------- icones ---------- */
+const I = {
+  hat: (w=26,h=24) => `<svg class="hat" width="${w}" height="${h}" viewBox="0 0 26 24" aria-hidden="true"><path d="M13 2L24 22H2z" fill="#FF5C93" stroke="#1A1033" stroke-width="2" stroke-linejoin="round"/><path d="M8 13l10 4M6 18l13 3" stroke="#FFE14D" stroke-width="2"/><circle cx="13" cy="3" r="3" fill="#3DD9A4" stroke="#1A1033" stroke-width="1.5"/></svg>`,
+  check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1A1033" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>',
+  lock: (c='#1A1033',s=14) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>`,
+  list: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A1033" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+  left: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
+  right: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+  arrow: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  sino: '<svg class="illo" width="84" height="84" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="38" fill="#FFE14D" stroke="#1A1033" stroke-width="3"/><path d="M28 46l10 10 22-24" fill="none" stroke="#1A1033" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  people: '<svg class="illo" width="96" height="64" viewBox="0 0 96 64" aria-hidden="true"><circle cx="28" cy="22" r="12" fill="#3DD9A4" stroke="#1A1033" stroke-width="3"/><circle cx="68" cy="22" r="12" fill="#FF5C93" stroke="#1A1033" stroke-width="3"/><path d="M8 60c2-12 10-18 20-18s18 6 20 18M48 60c2-12 10-18 20-18s18 6 20 18" fill="#FFE14D" stroke="#1A1033" stroke-width="3" stroke-linejoin="round"/></svg>'
+};
+
+function avatarHTML(cls='avatar') {
+  return `<div class="${cls}">${I.hat()}<div class="face">${initial(S.player && S.player.name)}</div></div>`;
+}
+function headerHTML(showList = true) {
+  let chip;
+  if (S.demo) chip = `<span class="chip">Demo</span>`;
+  else if (S.saveErr) chip = `<span class="chip err">No s'ha desat</span>`;
+  else if (S.saving) chip = `<span class="chip">Desant…</span>`;
+  else chip = `<span class="chip">${I.check}Desat</span>`;
+  return `<header class="top">
+    <div class="me">${avatarHTML()}<div><small>Hola, ${esc(S.player.name)}</small><b>Prediccions 2027</b></div></div>
+    <div style="display:flex;gap:8px;align-items:center">${chip}${showList ? `<button class="iconbtn" data-act="summary" aria-label="Veure totes les respostes">${I.list}</button>` : ''}</div>
+  </header>`;
+}
+function progressHTML() {
+  const n = answeredCount(), t = S.questions.length || 1;
+  return `<div class="progress" aria-label="${n} de ${t} respostes"><div class="bar"><span style="width:${Math.round(n / t * 100)}%"></span></div><b>${n}/${S.questions.length}</b></div>`;
+}
+function countdownHTML() {
+  const p = parts(S.deadline - now());
+  return `<div class="count"><span class="lbl">Es tanca en</span><div class="grid" data-countdown>
+    <div><b data-u="d">${p.d}</b><small>dies</small></div><div><b data-u="h">${pad(p.h)}</b><small>hores</small></div>
+    <div><b data-u="m">${pad(p.m)}</b><small>min</small></div><div><b class="s" data-u="s">${pad(p.s)}</b><small>seg</small></div></div></div>`;
+}
+
+/* ---------- vistes ---------- */
+function render() {
+  if (S.view !== 'error' && S.view !== 'loading' && locked()) S.view = 'locked';
+  const v = { loading: vLoading, error: vError, intro: vIntro, card: vCard, summary: vSummary, done: vDone, locked: vLocked }[S.view];
+  $app.innerHTML = v();
+  if (S.view === 'card') wireCard();
+}
+
+function vLoading() {
+  return `<div class="hero" style="align-items:center;text-align:center"><div class="wiggle">${I.hat(52,48)}</div><p class="sub">Carregant les prediccions…</p></div>`;
+}
+function vError() {
+  return `<div class="hero"><h1 class="title">Ups!</h1><p class="sub">${esc(S.error)}</p><p class="foot" style="text-align:left">Demana el teu enllaç personal a qui organitza el joc.</p></div>`;
+}
+function vIntro() {
+  const d = S.deadline;
+  return `${S.demo ? `<div class="banner">Mode demo: les respostes no es desen</div>` : ''}
+  <div class="hero">
+    <div class="bigav avatar">${I.hat(52,48)}<div class="face">${initial(S.player.name)}</div></div>
+    <h1 class="title" style="font-size:44px">Hola, ${esc(S.player.name)}!</h1>
+    <p class="sub" style="margin:0">Què passarà el 2027? Fes les teves prediccions i les obrirem tots junts per Cap d'Any de l'any que ve.</p>
+    <ul class="rules">
+      <li><span class="n" style="background:#FF5C93">${S.questions.length}</span>preguntes: sí/no, números i persones</li>
+      <li><span class="n" style="background:#3DD9A4">${I.lock()}</span>Només tu veus les teves respostes</li>
+      <li><span class="n" style="background:#6B3BFF;color:#fff">✎</span>Les pots canviar fins l'1 de gener a les 23:59</li>
+    </ul>
+  </div>
+  <button class="big primary" data-act="start">${answeredCount() ? 'Continua' : 'Comença'} ${I.arrow}</button>`;
+}
+
+function vCard() {
+  const q = S.questions[S.idx];
+  const total = S.questions.length;
+  const v = S.answers[q.id];
+  let body = '', controls = '';
+  if (q.type === 'sino') {
+    body = `${I.sino}<h2 class="q">${esc(q.text)}</h2>${q.hint ? `<p class="hint">${esc(q.hint)}</p>` : ''}
+      <div class="swipehint"><span style="display:flex;align-items:center;gap:4px">${I.left}Llisca: No</span><span style="display:flex;align-items:center;gap:4px">Sí: llisca${I.right}</span></div>
+      <div class="stamp si" data-stamp="si">SÍ</div><div class="stamp no" data-stamp="no">NO</div>`;
+    controls = `<div class="row2">
+      <button class="big ${v === 'no' ? 'on' : ''}" data-act="answer" data-val="no">No</button>
+      <button class="big ${v === 'si' ? 'on' : ''}" data-act="answer" data-val="si">Sí!</button></div>`;
+  } else if (q.type === 'numero') {
+    const min = Number(q.min ?? 0), max = Number(q.max ?? 100), step = Number(q.step || 1);
+    if (S.numDraft === null) S.numDraft = v !== undefined && v !== '' ? Number(v) : Math.round((min + (max - min) / 2) / step) * step;
+    body = `<h2 class="q" style="font-size:28px">${esc(q.text)}</h2>${q.hint ? `<p class="hint">${esc(q.hint)}</p>` : ''}
+      <div class="num"><output id="numOut">${fmtNum(S.numDraft)}</output><span>${esc(q.unit || '')}</span></div>
+      <label class="sr" for="numRange">Valor</label>
+      <input class="range" id="numRange" type="range" min="${min}" max="${max}" step="${step}" value="${S.numDraft}">
+      <div class="rangelbl"><span>${fmtNum(min)}</span><span>${fmtNum(max)}</span></div>
+      <div class="steppers"><button class="stepper" data-act="step" data-dir="-1" aria-label="Menys">−</button><button class="stepper" data-act="step" data-dir="1" aria-label="Més">+</button></div>`;
+    controls = `<button class="big primary" data-act="saveNum">${v !== undefined && v !== '' ? 'Actualitza' : 'Desa'} i següent ${I.arrow}</button>`;
+  } else {
+    body = `${I.people}<h2 class="q" style="font-size:28px">${esc(q.text)}</h2>${q.hint ? `<p class="hint">${esc(q.hint)}</p>` : ''}
+      <div class="people" role="group" aria-label="Tria una persona">${S.players.map(p => `
+        <button class="person ${v === p.name ? 'on' : ''}" data-act="answer" data-val="${esc(p.name)}" aria-pressed="${v === p.name}">
+          <span class="dot" style="background:${dotColor(p.name)}">${initial(p.name)}</span>${esc(p.name)}${p.name === S.player.name ? ' <small style="font-weight:400">(tu)</small>' : ''}
+        </button>`).join('')}</div>`;
+    controls = '';
+  }
+  return `${headerHTML()}${progressHTML()}
+  <div class="stack">
+    <div class="back2" aria-hidden="true"></div><div class="back1" aria-hidden="true"></div>
+    <article class="card ${S.enterAnim || 'enter'}" id="card" aria-label="Pregunta ${S.idx + 1} de ${total}">
+      <div class="card-top"><span class="cat" style="background:${catColor(q.cat)}">${esc(q.cat || 'Pregunta')}</span><span class="qnum">${S.idx + 1} / ${total}</span></div>
+      ${body}
+    </article>
+  </div>
+  ${controls}
+  <nav class="nav"><button class="link" data-act="prev" ${S.idx === 0 ? 'disabled' : ''}>${I.left}Anterior</button>
+    <button class="link" data-act="next">${S.idx === total - 1 ? 'Resum' : 'Salta'}${I.right}</button></nav>`;
+}
+
+function vSummary() {
+  const n = answeredCount(), t = S.questions.length, left = t - n;
+  return `${headerHTML(false)}
+  <div><h1 class="title">Les teves prediccions</h1>
+    <p class="sub">${n} de ${t} respostes.${left ? ` Te'n falten ${left}!` : ' Les tens totes!'}</p></div>
+  ${countdownHTML()}
+  <p class="privacy">${I.lock()}Només ho veus tu. Toca una pregunta per canviar-la.</p>
+  <div class="list">${S.questions.map((q, i) => {
+    const v = S.answers[q.id], has = v !== undefined && v !== '';
+    return `<button class="item ${has ? '' : 'pending'}" data-act="goto" data-i="${i}">
+      <span class="k" style="background:${has ? catColor(q.cat) : '#fff'}"></span>
+      <span class="t">${esc(q.text)}</span>
+      ${has ? `<span class="pill" style="background:${q.type === 'sino' ? (v === 'si' ? '#FF5C93' : '#FFE14D') : catColor(q.cat)}">${esc(fmtAnswer(q, v))}</span>` : `<span style="font-size:13px;font-weight:800">Pendent</span>`}
+    </button>`; }).join('')}</div>
+  <button class="big primary" data-act="${left ? 'continue' : 'done'}" style="margin-top:4px">${left ? 'Continua responent' : 'Fet!'} ${I.arrow}</button>`;
+}
+
+function vDone() {
+  return `${headerHTML()}
+  <div class="hero" style="text-align:center;align-items:center">
+    <div class="bigav avatar wiggle">${I.hat(52,48)}<div class="face">${initial(S.player.name)}</div></div>
+    <h1 class="title" style="font-size:44px">Totes fetes!</h1>
+    <p class="sub" style="margin:0">Ja tens les ${S.questions.length} prediccions. Pots tornar i canviar-les fins l'1 de gener a les 23:59.</p>
+  </div>
+  ${countdownHTML()}
+  <button class="big" data-act="summary">Revisa les respostes</button>`;
+}
+
+function vLocked() {
+  return `<header class="top"><div class="me">${avatarHTML()}<div><small>Hola, ${esc(S.player.name)}</small><b>Prediccions 2027</b></div></div><span class="chip">${I.lock()}Tancat</span></header>
+  <div><h1 class="title">Prediccions tancades</h1><p class="sub">Ens veiem el 31 de desembre de 2027 per veure qui l'ha encertat!</p></div>
+  <div class="list">${S.questions.map(q => {
+    const v = S.answers[q.id], has = v !== undefined && v !== '';
+    return `<div class="item ${has ? '' : 'pending'}"><span class="k" style="background:${has ? catColor(q.cat) : '#fff'}"></span><span class="t">${esc(q.text)}</span>${has ? `<span class="pill" style="background:${catColor(q.cat)}">${esc(fmtAnswer(q, v))}</span>` : `<span style="font-size:13px;font-weight:800">Sense resposta</span>`}</div>`; }).join('')}</div>`;
+}
+
+/* ---------- interacció de la targeta ---------- */
+function wireCard() {
+  S.enterAnim = null;
+  const q = S.questions[S.idx];
+  const card = document.getElementById('card');
+  if (q.type === 'numero') {
+    const r = document.getElementById('numRange'), o = document.getElementById('numOut');
+    r.addEventListener('input', () => { S.numDraft = Number(r.value); o.textContent = fmtNum(S.numDraft); });
+  }
+  if (q.type === 'sino' && !locked()) {
+    let x0 = null, dx = 0;
+    const stSi = card.querySelector('[data-stamp="si"]'), stNo = card.querySelector('[data-stamp="no"]');
+    card.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; x0 = e.clientX; dx = 0; card.style.transition = 'none'; card.setPointerCapture(e.pointerId); });
+    card.addEventListener('pointermove', e => {
+      if (x0 === null) return;
+      dx = e.clientX - x0;
+      card.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`;
+      stSi.style.opacity = Math.max(0, Math.min(1, dx / 90));
+      stNo.style.opacity = Math.max(0, Math.min(1, -dx / 90));
+    });
+    const end = () => {
+      if (x0 === null) return;
+      x0 = null; card.style.transition = '';
+      if (Math.abs(dx) > 90) { answer(dx > 0 ? 'si' : 'no', true); }
+      else { card.style.transform = ''; stSi.style.opacity = 0; stNo.style.opacity = 0; }
+    };
+    card.addEventListener('pointerup', end);
+    card.addEventListener('pointercancel', end);
+  }
+}
+
+function goTo(i, dir = 'next') {
+  const card = document.getElementById('card');
+  const go = () => { S.idx = i; S.numDraft = null; S.enterAnim = dir === 'prev' ? 'enter-back' : 'enter'; S.view = 'card'; render(); };
+  if (card && S.view === 'card') {
+    card.style.transform = '';
+    card.classList.add(dir === 'prev' ? 'out-left' : (dir === 'left' ? 'out-left' : (dir === 'right' ? 'out-right' : 'out-up')));
+    setTimeout(go, 280);
+  } else go();
+}
+
+function advance(exitDir) {
+  // següent pregunta pendent després de l'actual; si no n'hi ha cap, "Totes fetes" o resum
+  const t = S.questions.length;
+  for (let k = 1; k <= t; k++) {
+    const j = (S.idx + k) % t; const q = S.questions[j];
+    if (S.answers[q.id] === undefined || S.answers[q.id] === '') {
+      if (j > S.idx || k === t) return goTo(j, exitDir);
+      // hi ha pendents abans: continua en ordre si queden després; si no, salta enrere
+      return goTo(j, exitDir);
+    }
+  }
+  // totes respostes
+  const card = document.getElementById('card');
+  if (card) { card.classList.add(exitDir === 'left' ? 'out-left' : (exitDir === 'right' ? 'out-right' : 'out-up')); }
+  setTimeout(() => { S.view = 'done'; render(); burst(); }, card ? 280 : 0);
+}
+
+async function answer(val, fromSwipe = false) {
+  if (locked() || S.busy) return;
+  const q = S.questions[S.idx];
+  const before = S.answers[q.id];
+  S.answers[q.id] = val;
+  const exitDir = q.type === 'sino' ? (val === 'si' ? 'right' : 'left') : 'up';
+  // ressalta la tria abans de passar
+  if (!fromSwipe) {
+    document.querySelectorAll('[data-act="answer"]').forEach(b => { const on = b.dataset.val === String(val); b.classList.toggle('on', on); if (on) b.classList.add('pop'); });
+  }
+  S.busy = true;
+  setTimeout(() => { S.busy = false; advance(exitDir); }, fromSwipe ? 0 : 320);
+  save(q.id, val, before);
+}
+
+async function save(qid, val, before) {
+  if (S.demo) return;
+  S.saving++; S.saveErr = false; refreshChip();
+  try {
+    const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'save', u: S.token, qid, value: val }) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'error');
+  } catch (e) {
+    S.saveErr = true;
+    if (before === undefined) delete S.answers[qid]; else S.answers[qid] = before;
+    if (String(e.message) === 'tancat') { S.deadline = new Date(0); }
+  } finally {
+    S.saving--; refreshChip();
+    if (S.saveErr) render();
+  }
+}
+
+function refreshChip() {
+  const chip = document.querySelector('.top .chip');
+  if (!chip) return;
+  if (S.demo) return;
+  if (S.saveErr) { chip.className = 'chip err'; chip.innerHTML = "No s'ha desat"; }
+  else if (S.saving) { chip.className = 'chip'; chip.innerHTML = 'Desant…'; }
+  else { chip.className = 'chip'; chip.innerHTML = I.check + 'Desat'; }
+}
+
+function burst() {
+  const box = document.createElement('div'); box.className = 'confetti'; box.setAttribute('aria-hidden', 'true');
+  const cols = ['#FF5C93', '#6B3BFF', '#3DD9A4', '#1A1033', '#FFFFFF'];
+  for (let k = 0; k < 90; k++) {
+    const i = document.createElement('i');
+    i.style.left = Math.random() * 100 + 'vw';
+    i.style.background = cols[k % cols.length];
+    i.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
+    i.style.setProperty('--rot', (Math.random() * 900 - 450) + 'deg');
+    i.style.animationDuration = (1.8 + Math.random() * 1.6) + 's';
+    i.style.animationDelay = (Math.random() * .5) + 's';
+    if (k % 3 === 0) { i.style.width = '8px'; i.style.height = '8px'; i.style.borderRadius = '50%'; }
+    box.appendChild(i);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 4200);
+}
+
+/* ---------- clics ---------- */
+$app.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const a = b.dataset.act;
+  if (a === 'start' || a === 'continue') { const i = firstPending(); goTo(i < 0 ? 0 : i); }
+  else if (a === 'summary') { S.view = 'summary'; render(); window.scrollTo(0, 0); }
+  else if (a === 'done') { S.view = 'done'; render(); burst(); }
+  else if (a === 'goto') { S.idx = Number(b.dataset.i); S.numDraft = null; S.view = 'card'; render(); window.scrollTo(0, 0); }
+  else if (a === 'answer') answer(b.dataset.val);
+  else if (a === 'prev' && S.idx > 0) goTo(S.idx - 1, 'prev');
+  else if (a === 'next') { if (S.idx === S.questions.length - 1) { S.view = 'summary'; render(); } else goTo(S.idx + 1, 'up'); }
+  else if (a === 'step') {
+    const q = S.questions[S.idx], step = Number(q.step || 1), min = Number(q.min ?? 0), max = Number(q.max ?? 100);
+    S.numDraft = Math.max(min, Math.min(max, S.numDraft + step * Number(b.dataset.dir)));
+    document.getElementById('numOut').textContent = fmtNum(S.numDraft);
+    document.getElementById('numRange').value = S.numDraft;
+  }
+  else if (a === 'saveNum') answer(S.numDraft);
+});
+
+/* ---------- compte enrere en directe ---------- */
+setInterval(() => {
+  if (['summary', 'done'].includes(S.view)) {
+    const p = parts(S.deadline - now());
+    document.querySelectorAll('[data-countdown] [data-u]').forEach(el => { const u = el.dataset.u; el.textContent = u === 'd' ? p.d : pad(p[u]); });
+  }
+  if (S.view !== 'locked' && S.view !== 'loading' && S.view !== 'error' && locked()) render();
+}, 1000);
+
+/* ---------- arrencada ---------- */
+async function boot() {
+  render();
+  const token = new URLSearchParams(location.search).get('u');
+  if (API_URL && token) {
+    try {
+      const r = await fetch(`${API_URL}?action=init&u=${encodeURIComponent(token)}`);
+      const j = await r.json();
+      if (!j.ok) { S.view = 'error'; S.error = j.error === 'token' ? 'Aquest enllaç no és vàlid.' : "No s'han pogut carregar les preguntes."; return render(); }
+      Object.assign(S, { demo: false, token, player: j.player, players: j.players, questions: j.questions, answers: j.answers || {} });
+      S.deadline = new Date(j.deadline || DEADLINE_FALLBACK);
+      if (j.now) S.skew = new Date(j.now) - Date.now();
+    } catch (e) {
+      S.view = 'error'; S.error = "No s'ha pogut connectar amb el servidor. Torna-ho a provar d'aquí una estona."; return render();
+    }
+  } else {
+    Object.assign(S, { demo: true, player: DEMO.player, players: DEMO.players, questions: DEMO.questions, answers: { ...DEMO.answers } });
+  }
+  S.view = answeredCount() === S.questions.length && S.questions.length ? 'summary' : 'intro';
+  render();
+}
+boot();
+</script>
+</body>
+</html>
