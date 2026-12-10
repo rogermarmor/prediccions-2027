@@ -161,7 +161,7 @@ const DEADLINE_FALLBACK = '2027-01-01T23:59:59+01:00';
 /* ---------- dades de demo ---------- */
 const DEMO = {
   player: { name: 'Roger' },
-  players: ['Roger','Anna','Pau','Laia','Marc','Júlia'].map(n => ({ name: n })),
+  players: ['Roger','Carla','Guillem','Bet','David','Maria','Marina','Anna','Arola'].map(n => ({ name: n })),
   questions: [
     { id:'1', type:'sino',    cat:'Esport',  text:'El Barça guanyarà la Lliga 2026-27?', hint:"Es resol quan s'acabi la temporada." },
     { id:'2', type:'persona', cat:'Colla',   text:'Qui es casarà o es prometrà primer?', hint:'Pot ser que no passi… però tria algú!' },
@@ -366,7 +366,8 @@ function wireCard() {
   const card = document.getElementById('card');
   if (q.type === 'numero') {
     const r = document.getElementById('numRange'), o = document.getElementById('numOut');
-    r.addEventListener('input', () => { S.numDraft = Number(r.value); o.textContent = fmtNum(S.numDraft); });
+    S.numTouched = false;
+    r.addEventListener('input', () => { S.numDraft = Number(r.value); S.numTouched = true; o.textContent = fmtNum(S.numDraft); });
   }
   if (q.type === 'sino' && !locked()) {
     let x0 = null, dx = 0;
@@ -436,8 +437,9 @@ async function save(qid, val, before) {
   if (S.demo) return;
   S.saving++; S.saveErr = false; refreshChip();
   try {
-    const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'save', u: S.token, qid, value: val }) });
-    const j = await r.json();
+    const send = () => fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'save', u: S.token, qid, value: val }) }).then(r => r.json());
+    let j;
+    try { j = await send(); } catch (e) { await new Promise(r => setTimeout(r, 1500)); j = await send(); }
     if (!j.ok) throw new Error(j.error || 'error');
   } catch (e) {
     S.saveErr = true;
@@ -476,10 +478,22 @@ function burst() {
   setTimeout(() => box.remove(), 4200);
 }
 
+/* si l'usuari ha mogut el número i surt de la targeta sense prémer el botó, també es desa */
+function keepNumDraft() {
+  const q = S.questions[S.idx];
+  if (!q || q.type !== 'numero' || S.numDraft === null || locked()) return;
+  const before = S.answers[q.id];
+  if (before !== undefined && before !== '' && Number(before) === S.numDraft) return;
+  if ((before === undefined || before === '') && !S.numTouched) return;
+  S.answers[q.id] = S.numDraft;
+  save(q.id, S.numDraft, before);
+}
+
 /* ---------- clics ---------- */
 $app.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   const a = b.dataset.act;
+  if ((a === 'prev' || a === 'next' || a === 'summary') && S.view === 'card') keepNumDraft();
   if (a === 'start' || a === 'continue') { const i = firstPending(); goTo(i < 0 ? 0 : i); }
   else if (a === 'summary') { S.view = 'summary'; render(); window.scrollTo(0, 0); }
   else if (a === 'done') { S.view = 'done'; render(); burst(); }
@@ -489,7 +503,7 @@ $app.addEventListener('click', e => {
   else if (a === 'next') { if (S.idx === S.questions.length - 1) { S.view = 'summary'; render(); } else goTo(S.idx + 1, 'up'); }
   else if (a === 'step') {
     const q = S.questions[S.idx], step = Number(q.step || 1), min = Number(q.min ?? 0), max = Number(q.max ?? 100);
-    S.numDraft = Math.max(min, Math.min(max, S.numDraft + step * Number(b.dataset.dir)));
+    S.numDraft = Math.max(min, Math.min(max, S.numDraft + step * Number(b.dataset.dir))); S.numTouched = true;
     document.getElementById('numOut').textContent = fmtNum(S.numDraft);
     document.getElementById('numRange').value = S.numDraft;
   }
