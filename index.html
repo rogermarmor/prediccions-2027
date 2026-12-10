@@ -168,7 +168,7 @@ const DEMO = {
     { id:'3', type:'sino',    cat:'Esport',   text:'Guanyarà el Barça femení la Champions?', hint:'' },
     { id:'4', type:'sino',    cat:'Castells', text:'Sarrià descarregarà el 4d8?', hint:'' },
     { id:'5', type:'numero',  cat:'Esport',   text:'Quants trofeus oficials guanyarà el Barça masculí?', hint:'', min:0, max:6, step:1, unit:'trofeus' },
-    { id:'6', type:'numero',  cat:'Colla',    text:'Quants dels presents es canviaran de feina?', hint:'', min:0, max:9, step:1, unit:'persones' },
+    { id:'6', type:'numero',  cat:'Amics',    text:'Quants dels presents es canviaran de feina?', hint:'', min:0, max:9, step:1, unit:'persones' },
     { id:'7', type:'opcions', cat:'Castells', text:"Quina colla estarà en primera posició del baròmetre casteller a finals d'any?", hint:'', options:['Vilafranca','Vella de Valls','Jove de Tarragona','Joves Valls','Minyons','Altra'] }
   ],
   answers: {}
@@ -180,7 +180,7 @@ const S = {
   deadline: new Date(DEADLINE_FALLBACK), skew: 0,
   view: 'loading', idx: 0, saving: 0, saveErr: false, numDraft: null, busy: false, error: ''
 };
-const CAT_COLORS = { 'Esport':'#3DD9A4','Colla':'#FF5C93','Món':'#FFE14D','Clima':'#9FD8FF','Festa':'#FFB86B','Tecnologia':'#C9B6FF','Castells':'#FF8A7A' };
+const CAT_COLORS = { 'Esport':'#3DD9A4','Colla':'#FF5C93','Món':'#FFE14D','Clima':'#9FD8FF','Festa':'#FFB86B','Tecnologia':'#C9B6FF','Castells':'#FF8A7A','Amics':'#FF5C93' };
 const DOT_COLORS = ['#FF5C93','#3DD9A4','#6B3BFF','#FFB86B','#9FD8FF','#FFE14D','#C9B6FF','#FF8A7A'];
 const $app = document.getElementById('app');
 
