@@ -163,18 +163,13 @@ const DEMO = {
   player: { name: 'Roger' },
   players: ['Roger','Carla','Guillem','Bet','David','Maria','Marina','Anna','Arola'].map(n => ({ name: n })),
   questions: [
-    { id:'1', type:'sino',    cat:'Esport',  text:'El Barça guanyarà la Lliga 2026-27?', hint:"Es resol quan s'acabi la temporada." },
-    { id:'2', type:'persona', cat:'Colla',   text:'Qui es casarà o es prometrà primer?', hint:'Pot ser que no passi… però tria algú!' },
-    { id:'3', type:'numero',  cat:'Món',     text:'Quant valdrà un bitcoin el 31/12/2027?', hint:'En dòlars, a mitjanit.', min:0, max:300000, step:1000, unit:'$' },
-    { id:'4', type:'sino',    cat:'Colla',   text:'Farem un viatge tots junts el 2027?', hint:'Tota la colla, mínim una nit fora.' },
-    { id:'5', type:'persona', cat:'Colla',   text:'Qui canviarà de feina aquest any?', hint:'' },
-    { id:'6', type:'numero',  cat:'Clima',   text:'Quina temperatura màxima farà a Barcelona el 31/12/2027?', hint:'Segons el Meteocat.', min:-5, max:30, step:1, unit:'°C' },
-    { id:'7', type:'sino',    cat:'Món',     text:'Hi haurà eleccions generals anticipades a Espanya el 2027?', hint:'' },
-    { id:'8', type:'numero',  cat:'Colla',   text:'Quants sopars de colla farem el 2027?', hint:'Amb almenys 4 persones.', min:0, max:52, step:1, unit:'sopars' },
-    { id:'9', type:'persona', cat:'Festa',   text:"Qui arribarà més tard al sopar de Cap d'Any 2027?", hint:'' },
-    { id:'10',type:'sino',    cat:'Tecnologia', text:'Algú de la colla es comprarà un cotxe elèctric?', hint:'' },
-    { id:'11',type:'numero',  cat:'Esport',  text:'Quants km correrà el Roger el 2027?', hint:'Segons Strava.', min:0, max:5000, step:50, unit:'km' },
-    { id:'12',type:'persona', cat:'Festa',   text:"Qui serà el primer a dormir-se la nit de Cap d'Any?", hint:'Abans de les 3 de la matinada compta doble.' }
+    { id:'1', type:'sino',    cat:'Món',      text:'Juan Carlos (rei emèrit) la palma aquest any?', hint:'' },
+    { id:'2', type:'numero',  cat:'Esport',   text:'Quantes curses oficials farem entre tots?', hint:'Running, bici, aquatlons, etc.', min:0, max:200, step:1, unit:'curses' },
+    { id:'3', type:'sino',    cat:'Esport',   text:'Guanyarà el Barça femení la Champions?', hint:'' },
+    { id:'4', type:'sino',    cat:'Castells', text:'Sarrià descarregarà el 4d8?', hint:'' },
+    { id:'5', type:'numero',  cat:'Esport',   text:'Quants trofeus oficials guanyarà el Barça masculí?', hint:'', min:0, max:6, step:1, unit:'trofeus' },
+    { id:'6', type:'numero',  cat:'Colla',    text:'Quants dels presents es canviaran de feina?', hint:'', min:0, max:9, step:1, unit:'persones' },
+    { id:'7', type:'opcions', cat:'Castells', text:"Quina colla estarà en primera posició del baròmetre casteller a finals d'any?", hint:'', options:['Vilafranca','Vella de Valls','Jove de Tarragona','Joves Valls','Minyons','Altra'] }
   ],
   answers: {}
 };
@@ -185,7 +180,7 @@ const S = {
   deadline: new Date(DEADLINE_FALLBACK), skew: 0,
   view: 'loading', idx: 0, saving: 0, saveErr: false, numDraft: null, busy: false, error: ''
 };
-const CAT_COLORS = { 'Esport':'#3DD9A4','Colla':'#FF5C93','Món':'#FFE14D','Clima':'#9FD8FF','Festa':'#FFB86B','Tecnologia':'#C9B6FF' };
+const CAT_COLORS = { 'Esport':'#3DD9A4','Colla':'#FF5C93','Món':'#FFE14D','Clima':'#9FD8FF','Festa':'#FFB86B','Tecnologia':'#C9B6FF','Castells':'#FF8A7A' };
 const DOT_COLORS = ['#FF5C93','#3DD9A4','#6B3BFF','#FFB86B','#9FD8FF','#FFE14D','#C9B6FF','#FF8A7A'];
 const $app = document.getElementById('app');
 
@@ -222,6 +217,7 @@ const I = {
   right: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
   arrow: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
   sino: '<svg class="illo" width="84" height="84" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="38" fill="#FFE14D" stroke="#1A1033" stroke-width="3"/><path d="M28 46l10 10 22-24" fill="none" stroke="#1A1033" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  choice: '<svg class="illo" width="84" height="84" viewBox="0 0 88 88" aria-hidden="true"><rect x="10" y="12" width="68" height="18" rx="9" fill="#fff" stroke="#1A1033" stroke-width="3"/><rect x="10" y="36" width="68" height="18" rx="9" fill="#FF5C93" stroke="#1A1033" stroke-width="3"/><rect x="10" y="60" width="68" height="18" rx="9" fill="#fff" stroke="#1A1033" stroke-width="3"/><path d="M58 45l5 5 9-10" fill="none" stroke="#1A1033" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   people: '<svg class="illo" width="96" height="64" viewBox="0 0 96 64" aria-hidden="true"><circle cx="28" cy="22" r="12" fill="#3DD9A4" stroke="#1A1033" stroke-width="3"/><circle cx="68" cy="22" r="12" fill="#FF5C93" stroke="#1A1033" stroke-width="3"/><path d="M8 60c2-12 10-18 20-18s18 6 20 18M48 60c2-12 10-18 20-18s18 6 20 18" fill="#FFE14D" stroke="#1A1033" stroke-width="3" stroke-linejoin="round"/></svg>'
 };
 
@@ -272,7 +268,7 @@ function vIntro() {
     <h1 class="title" style="font-size:44px">Hola, ${esc(S.player.name)}!</h1>
     <p class="sub" style="margin:0">Què passarà el 2027? Fes les teves prediccions i les obrirem tots junts per Cap d'Any de l'any que ve.</p>
     <ul class="rules">
-      <li><span class="n" style="background:#FF5C93">${S.questions.length}</span>preguntes: sí/no, números i persones</li>
+      <li><span class="n" style="background:#FF5C93">${S.questions.length}</span>preguntes: sí/no, números, persones i opcions</li>
       <li><span class="n" style="background:#3DD9A4">${I.lock()}</span>Només tu veus les teves respostes</li>
       <li><span class="n" style="background:#6B3BFF;color:#fff">✎</span>Les pots canviar fins l'1 de gener a les 23:59</li>
     </ul>
@@ -302,6 +298,14 @@ function vCard() {
       <div class="rangelbl"><span>${fmtNum(min)}</span><span>${fmtNum(max)}</span></div>
       <div class="steppers"><button class="stepper" data-act="step" data-dir="-1" aria-label="Menys">−</button><button class="stepper" data-act="step" data-dir="1" aria-label="Més">+</button></div>`;
     controls = `<button class="big primary" data-act="saveNum">${v !== undefined && v !== '' ? 'Actualitza' : 'Desa'} i següent ${I.arrow}</button>`;
+  } else if (q.type === 'opcions') {
+    const opts = q.options || [];
+    body = `${I.choice}<h2 class="q" style="font-size:28px">${esc(q.text)}</h2>${q.hint ? `<p class="hint">${esc(q.hint)}</p>` : ''}
+      <div class="people" role="group" aria-label="Tria una opció">${opts.map((o, k) => `
+        <button class="person ${v === o ? 'on' : ''}" data-act="answer" data-val="${esc(o)}" aria-pressed="${v === o}">
+          <span class="dot" style="background:${DOT_COLORS[k % DOT_COLORS.length]}">${String.fromCharCode(65 + k)}</span>${esc(o)}
+        </button>`).join('')}</div>`;
+    controls = '';
   } else {
     body = `${I.people}<h2 class="q" style="font-size:28px">${esc(q.text)}</h2>${q.hint ? `<p class="hint">${esc(q.hint)}</p>` : ''}
       <div class="people" role="group" aria-label="Tria una persona">${S.players.map(p => `

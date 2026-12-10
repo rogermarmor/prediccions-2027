@@ -3,7 +3,7 @@
  *
  * Pestanyes que llegeix:
  *   Jugadors   : token | nom | enllaç
- *   Preguntes  : id | tipus (sino|numero|persona) | categoria | pregunta | ajuda | min | max | pas | unitat
+ *   Preguntes  : id | tipus (sino|numero|persona|opcions) | categoria | pregunta | ajuda | min | max | pas | unitat | opcions (separades per |)
  *   Respostes  : token | jugador | pregunta | valor | actualitzat   (l'omple l'script)
  *
  * Desplega-ho com a "Aplicació web": Executa com a = Jo, Qui hi té accés = Qualsevol persona.
@@ -41,7 +41,7 @@ function stats() {
   });
   const out = qs.map(q => {
     const vals = byQ[q.id], n = vals.length;
-    const base = { id: q.id, type: q.type, cat: q.cat, text: q.text, unit: q.unit, n: n };
+    const base = { id: q.id, type: q.type, cat: q.cat, text: q.text, unit: q.unit, options: q.options, n: n };
     if (n < MIN_RESPOSTES) return Object.assign(base, { hidden: true });
     if (q.type === 'sino') {
       const si = vals.filter(v => v === 'si').length;
@@ -114,6 +114,7 @@ function save(token, qid, value) {
     if (q.max !== null && value > q.max) return { ok: false, error: 'valor' };
   }
   if (q.type === 'persona' && players().indexOf(String(value)) < 0) return { ok: false, error: 'valor' };
+  if (q.type === 'opcions' && q.options.indexOf(String(value)) < 0) return { ok: false, error: 'valor' };
 
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -156,7 +157,8 @@ function players() { return rows('Jugadors').filter(r => r.nom).map(r => String(
 function questions() {
   return rows('Preguntes').filter(r => r.id !== '' && r.pregunta).map(r => ({
     id: String(r.id), type: String(r.tipus).trim(), cat: r.categoria || '', text: r.pregunta,
-    hint: r.ajuda || '', min: num(r.min), max: num(r.max), step: num(r.pas), unit: r.unitat || ''
+    hint: r.ajuda || '', min: num(r.min), max: num(r.max), step: num(r.pas), unit: r.unitat || '',
+    options: String(r.opcions || '').split('|').map(x => x.trim()).filter(Boolean)
   }));
 }
 function json(o) {
