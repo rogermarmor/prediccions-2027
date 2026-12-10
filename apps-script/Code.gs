@@ -15,7 +15,60 @@ const APP_URL = '';   // opcional: l'URL de la web (per generar els enllaços pe
 function doGet(e) {
   const p = (e && e.parameter) || {};
   if (p.action === 'init') return json(init(p.u));
+  if (p.action === 'stats') return json(stats());
   return json({ ok: false, error: 'accio' });
+}
+
+/* ---------- estadístiques anònimes per a la dashboard ----------
+ * Mai retorna qui ha respost què: només recomptes agregats.
+ * Una pregunta no mostra resultats fins que té MIN_RESPOSTES respostes.
+ */
+const MIN_RESPOSTES = 3;
+function stats() {
+  const qs = questions();
+  const names = players();
+  const resp = rows('Respostes');
+  const byQ = {}; qs.forEach(q => byQ[q.id] = []);
+  const perPlayer = {}; names.forEach(n => perPlayer[n] = 0);
+  let last = null;
+  resp.forEach(r => {
+    const id = String(r.pregunta);
+    if (!byQ[id] || r.valor === '' || r.valor === null) return;
+    byQ[id].push(r.valor);
+    if (perPlayer[r.jugador] !== undefined) perPlayer[r.jugador]++;
+    const t = r.actualitzat instanceof Date ? r.actualitzat : null;
+    if (t && (!last || t > last)) last = t;
+  });
+  const out = qs.map(q => {
+    const vals = byQ[q.id], n = vals.length;
+    const base = { id: q.id, type: q.type, cat: q.cat, text: q.text, unit: q.unit, n: n };
+    if (n < MIN_RESPOSTES) return Object.assign(base, { hidden: true });
+    if (q.type === 'sino') {
+      const si = vals.filter(v => v === 'si').length;
+      return Object.assign(base, { si: si, no: n - si });
+    }
+    if (q.type === 'numero') {
+      const xs = vals.map(Number).filter(isFinite).sort((a, b) => a - b);
+      const lo = q.min !== null ? q.min : xs[0], hi = q.max !== null ? q.max : xs[xs.length - 1];
+      const B = 10, w = (hi - lo) / B || 1, buckets = new Array(B).fill(0);
+      xs.forEach(x => buckets[Math.min(B - 1, Math.max(0, Math.floor((x - lo) / w)))]++);
+      const med = xs.length % 2 ? xs[(xs.length - 1) / 2] : (xs[xs.length / 2 - 1] + xs[xs.length / 2]) / 2;
+      return Object.assign(base, { median: med, lo: lo, hi: hi, buckets: buckets });
+    }
+    const votes = {};
+    vals.forEach(v => votes[v] = (votes[v] || 0) + 1);
+    return Object.assign(base, { votes: votes });
+  });
+  return {
+    ok: true,
+    players: names.map(n => ({ name: n, answered: perPlayer[n] })),
+    total: qs.length,
+    questions: out,
+    minAnswers: MIN_RESPOSTES,
+    lastUpdate: last ? last.toISOString() : null,
+    deadline: DEADLINE.toISOString(),
+    now: new Date().toISOString()
+  };
 }
 
 function doPost(e) {
