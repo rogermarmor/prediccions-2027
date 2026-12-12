@@ -156,11 +156,11 @@ h1.xl{font-size:calc(var(--u)*4.6)}
 <script>
 {
 /* ============ CONFIGURACIÓ ============
-   ?t=15   segons per diapositiva (per defecte 12)
+   ?t=15   segons per diapositiva (per defecte 10)
    ?demo   força dades de demostració            */
 const API_URL = 'https://script.google.com/macros/s/AKfycbxP2jWVvED5aqYLzkPIhEh5IfTMdDs-5okYCDR8Bnz9HpixP3M8tElNPRklcn7f78UkNw/exec';
 const qs = new URLSearchParams(location.search);
-const SLIDE_SECS = Math.max(5, Number(qs.get('t')) || 12);
+const SLIDE_SECS = Math.max(5, Number(qs.get('t')) || 10);
 const REFRESH_SECS = 30;
 
 const CAT = { 'Esport':'#3DD9A4','Colla':'#FF5C93','Món':'#FFE14D','Clima':'#9FD8FF','Festa':'#FFB86B','Tecnologia':'#C9B6FF','Castells':'#FF8A7A','Amics':'#FF5C93' };
