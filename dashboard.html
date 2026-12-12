@@ -180,7 +180,7 @@ const $stage = document.getElementById('stage'), $bar = document.getElementById(
 function demoData() {
   const names = ['Roger','Carla','Guillem','Bet','David','Maria','Marina','Anna','Arola'];
   const ans = [7, 7, 5, 7, 3, 6, 2, 7, 4];
-  return { ok: true, total: 7, minAnswers: 3, lastUpdate: new Date(Date.now() - 4 * 60000).toISOString(),
+  return { ok: true, total: 7, minAnswers: 1, lastUpdate: new Date(Date.now() - 4 * 60000).toISOString(),
     deadline: '2027-01-01T22:59:59.000Z', now: new Date().toISOString(),
     players: names.map((n, i) => ({ name: n, answered: ans[i] })),
     questions: [
@@ -189,7 +189,7 @@ function demoData() {
       { id:'3', type:'sino', cat:'Esport', text:'Guanyarà el Barça femení la Champions?', n:8, si:6, no:2 },
       { id:'4', type:'sino', cat:'Castells', text:'Sarrià descarregarà el 4d8?', n:6, si:3, no:3 },
       { id:'5', type:'numero', cat:'Esport', text:'Quants trofeus oficials guanyarà el Barça masculí?', unit:'trofeus', n:6, median:2, lo:0, hi:6, buckets:[0,1,1,3,0,1,0,0,0,0] },
-      { id:'6', type:'numero', cat:'Amics', text:'Quants dels presents es canviaran de feina?', unit:'persones', n:2, hidden:true },
+      { id:'6', type:'numero', cat:'Amics', text:'Quants dels presents es canviaran de feina?', unit:'persones', n:0, hidden:true },
       { id:'7', type:'opcions', cat:'Castells', text:"Quina colla estarà en primera posició del baròmetre casteller a finals d'any?", n:6, votes:{ 'Vilafranca':3, 'Jove de Tarragona':2, 'Vella de Valls':1 } }
     ] };
 }
@@ -298,9 +298,9 @@ const R = {
   },
   locked() {
     const h = D.questions.filter(q => q.hidden);
-    return { html: `<div class="head"><span class="cat" style="background:var(--cream)">Encara en secret</span><span class="kicker">Calen ${D.minAnswers} respostes per ensenyar res</span></div>
-      <h1>${h.length} ${h.length === 1 ? 'pregunta encara no té' : 'preguntes encara no tenen'} prou respostes</h1>
-      <div class="body" style="align-items:flex-start"><div class="locks">${h.map(q => `<div class="lock">${LOCK}<span class="t">${esc(q.text)}</span><span class="need">${q.n}/${D.minAnswers}</span></div>`).join('')}</div></div>
+    return { html: `<div class="head"><span class="cat" style="background:var(--cream)">Encara en secret</span><span class="kicker">${D.minAnswers > 1 ? `Calen ${D.minAnswers} respostes per ensenyar res` : 'Esperant la primera resposta'}</span></div>
+      <h1>${h.length} ${h.length === 1 ? 'pregunta encara no té' : 'preguntes encara no tenen'} ${D.minAnswers > 1 ? 'prou respostes' : 'cap resposta'}</h1>
+      <div class="body" style="align-items:flex-start"><div class="locks">${h.map(q => `<div class="lock">${LOCK}<span class="t">${esc(q.text)}</span>${D.minAnswers > 1 ? `<span class="need">${q.n}/${D.minAnswers}</span>` : ''}</div>`).join('')}</div></div>
       <div class="foot"><span>Respon al mòbil per desbloquejar-les</span><span></span></div>` };
   }
 };

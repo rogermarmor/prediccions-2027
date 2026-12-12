@@ -21,9 +21,9 @@ function doGet(e) {
 
 /* ---------- estadístiques anònimes per a la dashboard ----------
  * Mai retorna qui ha respost què: només recomptes agregats.
- * Una pregunta no mostra resultats fins que té MIN_RESPOSTES respostes.
+ * Els resultats es mostren des de la primera resposta (MIN_RESPOSTES = 1).
  */
-const MIN_RESPOSTES = 3;
+const MIN_RESPOSTES = 1;
 function stats() {
   const qs = questions();
   const names = players();
