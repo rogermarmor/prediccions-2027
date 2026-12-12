@@ -84,12 +84,12 @@ h1.xl{font-size:calc(var(--u)*4.6)}
 .ring .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .ring b{font-size:calc(var(--u)*4.6);font-weight:800;line-height:1;letter-spacing:-.04em}
 .ring small{font-size:calc(var(--u)*1.15);font-weight:600}
-.players{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--u)*24),1fr));gap:calc(var(--u)*3.4) calc(var(--u)*2);flex:1;align-content:center;padding-top:calc(var(--u)*2)}
-.pl{display:flex;align-items:center;gap:calc(var(--u)*1.2)}
-.pl .av{width:calc(var(--u)*5.4);height:calc(var(--u)*5.4);flex:0 0 auto}
-.pl .av .face{font-size:calc(var(--u)*2.4)}
-.pl .meta{flex:1;display:flex;flex-direction:column;gap:calc(var(--u)*.5)}
-.pl .meta b{font-size:calc(var(--u)*2);font-weight:800}
+.players{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--u)*1.6) calc(var(--u)*2.4);flex:1;align-content:center;min-height:0}
+.pl{display:flex;align-items:center;gap:calc(var(--u)*1.2);min-width:0;padding-top:calc(var(--u)*2.2)}
+.pl .av{width:calc(var(--u)*4.6);height:calc(var(--u)*4.6);flex:0 0 auto}
+.pl .av .face{font-size:calc(var(--u)*2.1)}
+.pl .meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(var(--u)*.5)}
+.pl .meta b{font-size:calc(var(--u)*2);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini{height:calc(var(--u)*1.4);border:calc(var(--u)*.2) solid var(--ink);border-radius:999px;background:var(--cream);overflow:hidden}
 .mini i{display:block;height:100%;background:var(--mint);width:0;transition:width 1.2s ease}
 .pl.done .mini i{background:var(--pink)}
@@ -106,13 +106,14 @@ h1.xl{font-size:calc(var(--u)*4.6)}
 .lock .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lock .need{font-weight:800;white-space:nowrap}
 .big-num{font-size:calc(var(--u)*18);font-weight:800;line-height:.9;letter-spacing:-.06em}
-/* opcions: rànquing horitzontal sense recomptes */
+/* opcions: rànquing horitzontal, barres proporcionals al total de respostes */
 .rank{width:100%;display:flex;flex-direction:column;gap:calc(var(--u)*1.1)}
 .rk{display:flex;align-items:center;gap:calc(var(--u)*1.4)}
 .rk .pos{width:calc(var(--u)*4.4);height:calc(var(--u)*4.4);flex:0 0 auto;border-radius:50%;border:calc(var(--u)*.25) solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:calc(var(--u)*2)}
 .rk .track{flex:1;height:calc(var(--u)*4.4);background:var(--cream);border:calc(var(--u)*.25) solid var(--ink);border-radius:calc(var(--u)*1.2);overflow:hidden;position:relative}
 .rk .fill{position:absolute;inset:0 auto 0 0;width:0;border-right:calc(var(--u)*.25) solid var(--ink);transition:width 1.3s cubic-bezier(.3,1.3,.5,1)}
 .rk .nm{position:absolute;left:calc(var(--u)*1.4);top:50%;transform:translateY(-50%);font-size:calc(var(--u)*2.2);font-weight:800;white-space:nowrap}
+.rk .pc{position:absolute;right:calc(var(--u)*1.4);top:50%;transform:translateY(-50%);font-size:calc(var(--u)*2.2);font-weight:800}
 .rk.first .track{box-shadow:calc(var(--u)*.4) calc(var(--u)*.4) 0 var(--ink)}
 /* temporitzador */
 .timer{height:calc(var(--u)*1.1);background:var(--white);border:calc(var(--u)*.22) solid var(--ink);border-radius:999px;overflow:hidden}
@@ -218,18 +219,16 @@ function status() {
 function buildSlides() {
   const keep = slides[cur] && slides[cur].key;
   const vis = D.questions.filter(q => !q.hidden);
-  const qslides = vis.map(q => ({ key: 'q' + q.id, q }));
-  const sino = vis.filter(q => q.type === 'sino');
-  const list = [{ key: 'part' }];
+  // cada pregunta surt un sol cop; la més dividida i la de més consens només hi porten una etiqueta
+  const sino = vis.filter(q => q.type === 'sino'), tag = {};
   if (sino.length >= 2) {
-    const div = sino.slice().sort((a, b) => Math.abs(a.si / a.n - .5) - Math.abs(b.si / b.n - .5))[0];
-    const con = sino.slice().sort((a, b) => Math.abs(b.si / b.n - .5) - Math.abs(a.si / a.n - .5))[0];
-    if (div !== con) { list.push({ key: 'div', q: div }); }
-    qslides.splice(Math.min(3, qslides.length), 0, { key: 'con', q: con });
+    const d = q => Math.abs(q.si / q.n - .5);
+    const div = sino.slice().sort((a, b) => d(a) - d(b))[0], con = sino.slice().sort((a, b) => d(b) - d(a))[0];
+    if (div !== con) { tag[div.id] = 'La pregunta més dividida'; tag[con.id] = 'On hi ha més consens'; }
   }
-  qslides.forEach((s, i) => { list.push(s); if (i % 4 === 3) list.push({ key: 'count' + i }); });
+  const list = [{ key: 'part' }, ...vis.map(q => ({ key: 'q' + q.id, q, kicker: tag[q.id] }))];
   if (D.questions.some(q => q.hidden)) list.push({ key: 'locked' });
-  if (!list.some(s => s.key.startsWith('count'))) list.push({ key: 'count' });
+  list.push({ key: 'count' });   // el compte enrere, un sol cop per volta
   slides = list;
   $dots.innerHTML = slides.map(() => '<i></i>').join('');
   const idx = slides.findIndex(s => s.key === keep);
@@ -257,7 +256,7 @@ function avatar(name, cls = '') {
   return `<div class="av ${cls}">${HAT}<div class="face" style="background:${DOTS[i % DOTS.length]}">${ini(name)}</div></div>`;
 }
 const catTag = q => `<span class="cat" style="background:${CAT[q.cat] || '#fff'}">${esc(q.cat || 'Pregunta')}</span>`;
-const foot = q => `<div class="foot"><span>${q.n} ${q.n === 1 ? 'resposta' : 'respostes'} · cap nom, només la colla en conjunt</span><span>${LOCK.replace('<svg', '<svg width="22" height="22"')}</span></div>`;
+const foot = q => `<div class="foot"><span>${q.n} ${q.n === 1 ? 'resposta' : 'respostes'}</span><span>${LOCK.replace('<svg', '<svg width="22" height="22"')}</span></div>`;
 
 const R = {
   part() {
@@ -306,7 +305,7 @@ const R = {
     const cols = ['#FF5C93', '#3DD9A4', '#6B3BFF', '#FFB86B', '#9FD8FF', '#C9B6FF'];
     return { html: `<div class="head">${catTag(q)}<span class="kicker">El rànquing de la colla</span></div><h1>${esc(q.text)}</h1>
       <div class="body"><div class="rank">${arr.slice(0, 5).map((e, k) => `<div class="rk ${k === 0 ? 'first' : ''}"><span class="pos" style="background:${k === 0 ? '#FFE14D' : '#fff'}">${k + 1}</span>
-        <div class="track"><div class="fill" style="background:${cols[k % cols.length]}" data-w="${Math.round(25 + 75 * e[1] / max)}%"></div><span class="nm">${esc(e[0])}</span></div></div>`).join('')}</div></div>${foot(q)}` };
+        <div class="track"><div class="fill" style="background:${cols[k % cols.length]}" data-w="${Math.round(e[1] / q.n * 100)}%"></div><span class="nm">${esc(e[0])}</span><span class="pc">${Math.round(e[1] / q.n * 100)}%</span></div></div>`).join('')}</div></div>${foot(q)}` };
   },
   count() {
     return { html: `<div class="head"><span class="cat" style="background:var(--pink)">Compte enrere</span><span class="kicker">1 de gener de 2027 · 23:59</span></div>
@@ -324,11 +323,9 @@ const R = {
 
 function render(s) {
   if (s.key === 'part') return R.part();
-  if (s.key.startsWith('count')) return R.count();
+  if (s.key === 'count') return R.count();
   if (s.key === 'locked') return R.locked();
-  if (s.key === 'div') return R.sino(s.q, 'La pregunta més dividida');
-  if (s.key === 'con') return R.sino(s.q, 'On hi ha més consens');
-  return R[s.q.type](s.q);
+  return R[s.q.type](s.q, s.kicker);
 }
 
 function show(i) {
