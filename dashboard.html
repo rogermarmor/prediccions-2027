@@ -290,7 +290,7 @@ const R = {
       <div class="body" style="align-items:stretch">
         <div class="hist"><div class="cols">${H.buckets.map((b, i) => `<span class="${i === top ? 'hot' : ''}" data-h="${b ? Math.max(6, b / max * 100) : 0}%" title="${H.unit1 ? fmt(H.lo + i) : fmt(H.lo + i * step) + '–' + fmt(H.lo + (i + 1) * step)}"></span>`).join('')}</div>
           <div class="axis"><span>${fmt(axis[0])} ${esc(q.unit || '')}</span><span>${fmt(axis[1])}</span><span>${fmt(axis[2])} ${esc(q.unit || '')}</span></div></div>
-        <div class="median"><small>La colla diu, de mitjana</small><b>~${fmt(med)}</b><span>${esc(q.unit || '')}</span><span style="margin-top:auto;color:#FFE14D">La zona més votada és la rosa</span></div>
+        <div class="median"><small>La colla diu, de mitjana</small><b>${med === q.median ? '' : '~'}${fmt(med)}</b><span>${esc(q.unit || '')}</span><span style="margin-top:auto;color:#FFE14D">La zona més votada és la rosa</span></div>
       </div>${foot(q)}` };
   },
   persona(q) {
