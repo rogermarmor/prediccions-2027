@@ -61,7 +61,6 @@ h1.xl{font-size:calc(var(--u)*4.6)}
 .cols{flex:1;display:flex;align-items:flex-end;gap:calc(var(--u)*1);border-bottom:calc(var(--u)*.35) solid var(--ink);position:relative;padding:0 calc(var(--u)*.5)}
 .cols span{flex:1;background:var(--violet);border:calc(var(--u)*.25) solid var(--ink);border-bottom:0;border-radius:calc(var(--u)*1) calc(var(--u)*1) 0 0;height:0;transition:height 1.2s cubic-bezier(.3,1.4,.5,1)}
 .cols span:nth-child(odd){background:var(--mint)}
-.cols span.hot{background:var(--pink)}
 .axis{display:flex;justify-content:space-between;font-size:calc(var(--u)*1.6);font-weight:600}
 .median{flex:0 0 auto;width:calc(var(--u)*32);background:var(--ink);color:var(--white);border-radius:calc(var(--u)*2.4);padding:calc(var(--u)*1.8) calc(var(--u)*2.2);display:flex;flex-direction:column;gap:calc(var(--u)*.4);box-shadow:calc(var(--u)*.7) calc(var(--u)*.7) 0 var(--pink)}
 .median small{font-size:calc(var(--u)*1.5);color:var(--yellow);font-weight:600;text-transform:uppercase;letter-spacing:.08em}
@@ -228,9 +227,9 @@ function buildSlides() {
     if (div !== con) { list.push({ key: 'div', q: div }); }
     qslides.splice(Math.min(3, qslides.length), 0, { key: 'con', q: con });
   }
-  qslides.forEach((s, i) => { list.push(s); if (i % 4 === 3) list.push({ key: 'count' }); });
+  qslides.forEach((s, i) => { list.push(s); if (i % 4 === 3) list.push({ key: 'count' + i }); });
   if (D.questions.some(q => q.hidden)) list.push({ key: 'locked' });
-  if (!list.some(s => s.key === 'count')) list.push({ key: 'count' });
+  if (!list.some(s => s.key.startsWith('count'))) list.push({ key: 'count' });
   slides = list;
   $dots.innerHTML = slides.map(() => '<i></i>').join('');
   const idx = slides.findIndex(s => s.key === keep);
@@ -283,14 +282,14 @@ const R = {
   },
   numero(q) {
     const H = q.values && q.values.length ? histo(q.values) : { lo: q.lo, hi: q.hi, step: (q.hi - q.lo) / q.buckets.length, buckets: q.buckets, unit1: false };
-    const max = Math.max(1, ...H.buckets), top = H.buckets.indexOf(max), step = H.step;
+    const max = Math.max(1, ...H.buckets), step = H.step;
     const axis = H.unit1 ? [H.lo, Math.round((H.lo + H.hi - 1) / 2), H.hi - 1] : [H.lo, (H.lo + H.hi) / 2, H.hi];
     const med = Math.abs(q.median) >= 1000 ? Math.round(q.median / 1000) * 1000 : Math.round(q.median * 10) / 10;
     return { html: `<div class="head">${catTag(q)}<span class="kicker">On apunta la colla</span></div><h1>${esc(q.text)}</h1>
       <div class="body" style="align-items:stretch">
-        <div class="hist"><div class="cols">${H.buckets.map((b, i) => `<span class="${i === top ? 'hot' : ''}" data-h="${b ? Math.max(6, b / max * 100) : 0}%" title="${H.unit1 ? fmt(H.lo + i) : fmt(H.lo + i * step) + '–' + fmt(H.lo + (i + 1) * step)}"></span>`).join('')}</div>
+        <div class="hist"><div class="cols">${H.buckets.map((b, i) => `<span data-h="${b ? Math.max(6, b / max * 100) : 0}%" title="${H.unit1 ? fmt(H.lo + i) : fmt(H.lo + i * step) + '–' + fmt(H.lo + (i + 1) * step)}"></span>`).join('')}</div>
           <div class="axis"><span>${fmt(axis[0])} ${esc(q.unit || '')}</span><span>${fmt(axis[1])}</span><span>${fmt(axis[2])} ${esc(q.unit || '')}</span></div></div>
-        <div class="median"><small>La colla diu, de mitjana</small><b>${med === q.median ? '' : '~'}${fmt(med)}</b><span>${esc(q.unit || '')}</span><span style="margin-top:auto;color:#FFE14D">La zona més votada és la rosa</span></div>
+        <div class="median"><small>La colla diu, de mitjana</small><b>${med === q.median ? '' : '~'}${fmt(med)}</b><span>${esc(q.unit || '')}</span></div>
       </div>${foot(q)}` };
   },
   persona(q) {
@@ -325,7 +324,7 @@ const R = {
 
 function render(s) {
   if (s.key === 'part') return R.part();
-  if (s.key === 'count') return R.count();
+  if (s.key.startsWith('count')) return R.count();
   if (s.key === 'locked') return R.locked();
   if (s.key === 'div') return R.sino(s.q, 'La pregunta més dividida');
   if (s.key === 'con') return R.sino(s.q, 'On hi ha més consens');

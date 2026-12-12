@@ -268,7 +268,7 @@ function vIntro() {
     <h1 class="title" style="font-size:44px">Hola, ${esc(S.player.name)}!</h1>
     <p class="sub" style="margin:0">Què passarà el 2027? Fes les teves prediccions i les obrirem tots junts per Cap d'Any de l'any que ve.</p>
     <ul class="rules">
-      <li><span class="n" style="background:#FF5C93">${S.questions.length}</span>preguntes: sí/no, números, persones i opcions</li>
+      <li><span class="n" style="background:#FF5C93">${S.questions.length}</span>Preguntes: sí/no, números, persones i opcions</li>
       <li><span class="n" style="background:#3DD9A4">${I.lock()}</span>Només tu veus les teves respostes</li>
       <li><span class="n" style="background:#6B3BFF;color:#fff">✎</span>Les pots canviar fins l'1 de gener a les 23:59</li>
     </ul>
@@ -405,9 +405,11 @@ function goTo(i, dir = 'next') {
   } else go();
 }
 
-function advance(exitDir) {
-  // següent pregunta pendent després de l'actual; si no n'hi ha cap, "Totes fetes" o resum
+function advance(exitDir, editing = false) {
   const t = S.questions.length;
+  // si s'està canviant una resposta ja feta, passa a la pregunta següent (en ordre)
+  if (editing && S.idx + 1 < t) return goTo(S.idx + 1, exitDir);
+  // si no: següent pregunta pendent després de l'actual; si no n'hi ha cap, "Totes fetes" o resum
   for (let k = 1; k <= t; k++) {
     const j = (S.idx + k) % t; const q = S.questions[j];
     if (S.answers[q.id] === undefined || S.answers[q.id] === '') {
@@ -433,7 +435,8 @@ async function answer(val, fromSwipe = false) {
     document.querySelectorAll('[data-act="answer"]').forEach(b => { const on = b.dataset.val === String(val); b.classList.toggle('on', on); if (on) b.classList.add('pop'); });
   }
   S.busy = true;
-  setTimeout(() => { S.busy = false; advance(exitDir); }, fromSwipe ? 0 : 320);
+  const editing = before !== undefined && before !== '';
+  setTimeout(() => { S.busy = false; advance(exitDir, editing); }, fromSwipe ? 0 : 320);
   save(q.id, val, before);
 }
 
