@@ -52,6 +52,7 @@ h1.xl{font-size:calc(var(--u)*4.6)}
 .split .bar div{display:flex;align-items:center;font-size:calc(var(--u)*4.4);font-weight:800;padding:0 calc(var(--u)*2.4);transition:width 1.4s cubic-bezier(.3,1.3,.5,1);white-space:nowrap;overflow:hidden}
 .split .si{background:var(--pink);width:50%}
 .split .no{background:var(--cream);width:50%;justify-content:flex-end;border-left:calc(var(--u)*.35) solid var(--ink)}
+.split .no.solo{border-left:0}
 .split .lbl{display:flex;justify-content:space-between;font-size:calc(var(--u)*2.4);font-weight:800}
 .verdict{font-size:calc(var(--u)*2.3);font-weight:800;text-align:center}
 .verdict em{font-style:normal;background:var(--yellow);border:calc(var(--u)*.22) solid var(--ink);border-radius:calc(var(--u)*1);padding:0 calc(var(--u)*.8)}
@@ -261,7 +262,7 @@ const R = {
     const v = p >= 70 ? 'La colla ho té clar: <em>SÍ</em>' : p <= 30 ? 'La colla ho té clar: <em>NO</em>' : Math.abs(p - 50) <= 10 ? 'Empat tècnic: <em>tot obert</em>' : p > 50 ? 'Guanya el <em>SÍ</em>, però no de molt' : 'Guanya el <em>NO</em>, però no de molt';
     return { html: `<div class="head">${catTag(q)}<span class="kicker">${kicker || 'Sí o no'}</span></div><h1>${esc(q.text)}</h1>
       <div class="body"><div class="split">
-        <div class="bar"><div class="si" data-w="${Math.max(p, 14)}%">SÍ ${p}%</div><div class="no" data-w="${Math.max(100 - p, 14)}%">${100 - p}% NO</div></div>
+        <div class="bar">${p === 0 ? '' : `<div class="si" data-w="${p === 100 ? 100 : Math.max(p, 14)}%">SÍ ${p}%</div>`}${p === 100 ? '' : `<div class="no${p === 0 ? ' solo' : ''}" data-w="${p === 0 ? 100 : Math.max(100 - p, 14)}%">${100 - p}% NO</div>`}</div>
         <p class="verdict">${v}</p></div></div>${foot(q)}` };
   },
   numero(q) {
