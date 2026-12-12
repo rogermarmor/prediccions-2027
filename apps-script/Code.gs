@@ -53,7 +53,7 @@ function stats() {
       const B = 10, w = (hi - lo) / B || 1, buckets = new Array(B).fill(0);
       xs.forEach(x => buckets[Math.min(B - 1, Math.max(0, Math.floor((x - lo) / w)))]++);
       const med = xs.length % 2 ? xs[(xs.length - 1) / 2] : (xs[xs.length / 2 - 1] + xs[xs.length / 2]) / 2;
-      return Object.assign(base, { median: med, lo: lo, hi: hi, buckets: buckets });
+      return Object.assign(base, { median: med, lo: lo, hi: hi, buckets: buckets, values: xs });   // values: només números, sense noms
     }
     const votes = {};
     vals.forEach(v => votes[v] = (votes[v] || 0) + 1);

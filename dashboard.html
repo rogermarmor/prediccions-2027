@@ -186,10 +186,10 @@ function demoData() {
     players: names.map((n, i) => ({ name: n, answered: ans[i] })),
     questions: [
       { id:'1', type:'sino', cat:'Món', text:'Juan Carlos (rei emèrit) la palma aquest any?', n:8, si:3, no:5 },
-      { id:'2', type:'numero', cat:'Esport', text:'Quantes curses oficials farem entre tots?', unit:'curses', n:7, median:24, lo:0, hi:200, buckets:[2,4,1,0,0,0,0,0,0,0] },
+      { id:'2', type:'numero', cat:'Esport', text:'Quantes curses oficials farem entre tots?', unit:'curses', n:7, median:24, lo:0, hi:200, buckets:[2,4,1,0,0,0,0,0,0,0], values:[8,12,20,24,28,31,45] },
       { id:'3', type:'sino', cat:'Esport', text:'Guanyarà el Barça femení la Champions?', n:8, si:6, no:2 },
       { id:'4', type:'sino', cat:'Castells', text:'Sarrià descarregarà el 4d8?', n:6, si:3, no:3 },
-      { id:'5', type:'numero', cat:'Esport', text:'Quants trofeus oficials guanyarà el Barça masculí?', unit:'trofeus', n:6, median:2, lo:0, hi:6, buckets:[0,1,1,3,0,1,0,0,0,0] },
+      { id:'5', type:'numero', cat:'Esport', text:'Quants trofeus oficials guanyarà el Barça masculí?', unit:'trofeus', n:6, median:2, lo:0, hi:6, buckets:[0,1,1,3,0,1,0,0,0,0], values:[1,2,2,2,2,4] },
       { id:'6', type:'numero', cat:'Amics', text:'Quants dels presents es canviaran de feina?', unit:'persones', n:0, hidden:true },
       { id:'7', type:'opcions', cat:'Castells', text:"Quina colla estarà en primera posició del baròmetre casteller a finals d'any?", n:6, votes:{ 'Vilafranca':3, 'Jove de Tarragona':2, 'Vella de Valls':1 } }
     ] };
@@ -237,6 +237,22 @@ function buildSlides() {
   if (cur < 0) show(0); else { cur = idx < 0 ? Math.min(cur, slides.length - 1) : idx; markDots(); }
 }
 
+/* Histograma adaptat a les respostes: l'eix va del mínim al màxim que ha respost la colla,
+   amb un pas "rodó" (1, 2, 5, 10, 20, 50...) i entre 5 i 12 columnes. */
+function histo(vals) {
+  const xs = vals.map(Number).filter(isFinite).sort((a, b) => a - b);
+  const vmin = xs[0], vmax = xs[xs.length - 1], ints = xs.every(Number.isInteger);
+  const nice = r => { const e = Math.pow(10, Math.floor(Math.log10(r))), f = r / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * e; };
+  let step = vmax > vmin ? nice((vmax - vmin) / 10) : nice(Math.max(Math.abs(vmax) / 10, ints ? 1 : 0.1));
+  if (ints) step = Math.max(1, Math.round(step));
+  let lo = Math.floor(vmin / step) * step, n = Math.floor((vmax - lo) / step) + 1;
+  if (n < 5) { const pad = 5 - n, left = Math.floor(pad / 2); lo -= left * step; n = 5; if (vmin >= 0 && lo < 0) lo = 0; }
+  while (lo + n * step <= vmax) n++;
+  const buckets = new Array(n).fill(0);
+  xs.forEach(x => buckets[Math.min(n - 1, Math.floor((x - lo) / step + 1e-9))]++);
+  return { lo, hi: lo + n * step, step, buckets, unit1: ints && step === 1 };
+}
+
 function avatar(name, cls = '') {
   const i = Math.max(0, D.players.findIndex(p => p.name === name));
   return `<div class="av ${cls}">${HAT}<div class="face" style="background:${DOTS[i % DOTS.length]}">${ini(name)}</div></div>`;
@@ -266,13 +282,14 @@ const R = {
         <p class="verdict">${v}</p></div></div>${foot(q)}` };
   },
   numero(q) {
-    const max = Math.max(1, ...q.buckets), top = q.buckets.indexOf(max);
-    const step = (q.hi - q.lo) / q.buckets.length;
+    const H = q.values && q.values.length ? histo(q.values) : { lo: q.lo, hi: q.hi, step: (q.hi - q.lo) / q.buckets.length, buckets: q.buckets, unit1: false };
+    const max = Math.max(1, ...H.buckets), top = H.buckets.indexOf(max), step = H.step;
+    const axis = H.unit1 ? [H.lo, Math.round((H.lo + H.hi - 1) / 2), H.hi - 1] : [H.lo, (H.lo + H.hi) / 2, H.hi];
     const med = Math.abs(q.median) >= 1000 ? Math.round(q.median / 1000) * 1000 : Math.round(q.median * 10) / 10;
     return { html: `<div class="head">${catTag(q)}<span class="kicker">On apunta la colla</span></div><h1>${esc(q.text)}</h1>
       <div class="body" style="align-items:stretch">
-        <div class="hist"><div class="cols">${q.buckets.map((b, i) => `<span class="${i === top ? 'hot' : ''}" data-h="${b ? Math.max(6, b / max * 100) : 0}%" title="${fmt(q.lo + i * step)}–${fmt(q.lo + (i + 1) * step)}"></span>`).join('')}</div>
-          <div class="axis"><span>${fmt(q.lo)} ${esc(q.unit || '')}</span><span>${fmt((q.lo + q.hi) / 2)}</span><span>${fmt(q.hi)} ${esc(q.unit || '')}</span></div></div>
+        <div class="hist"><div class="cols">${H.buckets.map((b, i) => `<span class="${i === top ? 'hot' : ''}" data-h="${b ? Math.max(6, b / max * 100) : 0}%" title="${H.unit1 ? fmt(H.lo + i) : fmt(H.lo + i * step) + '–' + fmt(H.lo + (i + 1) * step)}"></span>`).join('')}</div>
+          <div class="axis"><span>${fmt(axis[0])} ${esc(q.unit || '')}</span><span>${fmt(axis[1])}</span><span>${fmt(axis[2])} ${esc(q.unit || '')}</span></div></div>
         <div class="median"><small>La colla diu, de mitjana</small><b>~${fmt(med)}</b><span>${esc(q.unit || '')}</span><span style="margin-top:auto;color:#FFE14D">La zona més votada és la rosa</span></div>
       </div>${foot(q)}` };
   },
