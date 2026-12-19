@@ -383,16 +383,29 @@ function wireCard() {
       card.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`;
       stSi.style.opacity = Math.max(0, Math.min(1, dx / 90));
       stNo.style.opacity = Math.max(0, Math.min(1, -dx / 90));
+      card.style.background = swipeColor(dx);
     });
     const end = () => {
       if (x0 === null) return;
       x0 = null; card.style.transition = '';
       if (Math.abs(dx) > 90) { answer(dx > 0 ? 'si' : 'no', true); }
-      else { card.style.transform = ''; stSi.style.opacity = 0; stNo.style.opacity = 0; }
+      else {
+        card.style.transition = 'transform .25s ease-out, background-color .25s ease-out';
+        card.style.transform = ''; card.style.background = ''; stSi.style.opacity = 0; stNo.style.opacity = 0;
+      }
     };
     card.addEventListener('pointerup', end);
     card.addEventListener('pointercancel', end);
   }
+}
+
+/* color de la targeta mentre llisques: blanc -> verd (sí) / vermell (no), progressiu */
+const SWIPE_FULL = 140;   // px de desplaçament per arribar al color ple
+function swipeColor(dx) {
+  const t = Math.min(1, Math.abs(dx) / SWIPE_FULL);
+  const to = dx > 0 ? [61, 217, 120] : [255, 77, 77];   // verd / vermell
+  const c = to.map(v => Math.round(255 + (v - 255) * t));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
 }
 
 function goTo(i, dir = 'next') {
