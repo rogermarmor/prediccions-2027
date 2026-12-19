@@ -20,13 +20,13 @@ button{font-family:inherit;color:var(--ink);cursor:pointer}
 /* barra superior */
 .top{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*2)}
 .brand{display:flex;align-items:center;gap:calc(var(--u)*1.2)}
-.brand b{font-size:calc(var(--u)*3.2);font-weight:800;letter-spacing:-.03em}
+.brand b{font-size:calc(var(--u)*3.2);font-weight:800;letter-spacing:-.03em;white-space:nowrap}
 .brand small{display:block;font-size:calc(var(--u)*1.3);font-weight:600}
-.pill{display:inline-flex;align-items:center;gap:calc(var(--u)*.6);background:var(--white);border:calc(var(--u)*.22) solid var(--ink);border-radius:999px;padding:calc(var(--u)*.6) calc(var(--u)*1.4);font-size:calc(var(--u)*1.4);font-weight:800;white-space:nowrap}
-.pill.dark{background:var(--ink);color:var(--yellow)}
+.pill{display:inline-flex;min-width:0;overflow:hidden;text-overflow:ellipsis;align-items:center;gap:calc(var(--u)*.6);background:var(--white);border:calc(var(--u)*.22) solid var(--ink);border-radius:999px;padding:calc(var(--u)*.6) calc(var(--u)*1.4);font-size:calc(var(--u)*1.4);font-weight:800;white-space:nowrap}
+.pill.dark{background:var(--ink);color:var(--yellow);flex:0 0 auto}
 .live{width:calc(var(--u)*1);height:calc(var(--u)*1);border-radius:50%;background:var(--pink);animation:blink 1.4s infinite}
 @keyframes blink{50%{opacity:.25}}
-.tools{display:flex;gap:calc(var(--u)*.8);align-items:center}
+.tools{display:flex;gap:calc(var(--u)*.8);align-items:center;min-width:0}
 .tbtn{width:calc(var(--u)*4);height:calc(var(--u)*4);min-width:44px;min-height:44px;border:calc(var(--u)*.22) solid var(--ink);border-radius:calc(var(--u)*1.1);background:var(--white);box-shadow:calc(var(--u)*.3) calc(var(--u)*.3) 0 var(--ink);display:flex;align-items:center;justify-content:center}
 .tbtn svg{width:50%;height:50%}
 /* escenari de diapositives */
@@ -67,30 +67,31 @@ h1.xl{font-size:calc(var(--u)*4.6)}
 .median b{font-size:calc(var(--u)*4.8);line-height:1;font-weight:800;letter-spacing:-.04em}
 .median span{font-size:calc(var(--u)*1.7)}
 /* persones: podi */
-.podium{display:flex;align-items:flex-end;gap:calc(var(--u)*2.4);height:100%;padding-top:calc(var(--u)*3)}
-.step{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1);width:calc(var(--u)*19)}
-.step .blk{width:100%;border:calc(var(--u)*.35) solid var(--ink);border-radius:calc(var(--u)*1.6) calc(var(--u)*1.6) 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:calc(var(--u)*.6);font-size:calc(var(--u)*3.6);font-weight:800;height:0;transition:height 1.2s cubic-bezier(.3,1.4,.5,1)}
-.step .nm{font-size:calc(var(--u)*2.2);font-weight:800}
-.step .av{width:calc(var(--u)*6);height:calc(var(--u)*6)}.step .av .face{font-size:calc(var(--u)*2.8)}
+.podium{container-type:size;--a:min(calc(var(--u)*6),22cqh);flex:1;align-self:stretch;min-width:0;display:flex;align-items:flex-end;justify-content:center;gap:calc(var(--u)*2.4);height:100%;min-height:0}
+.step{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:min(calc(var(--u)*1),2cqh);width:min(calc(var(--u)*19),30cqw);height:100%;min-height:0}
+.step .blk{flex:0 1 auto;min-height:min(calc(var(--u)*5),14cqh);width:100%;border:calc(var(--u)*.35) solid var(--ink);border-radius:calc(var(--u)*1.6) calc(var(--u)*1.6) 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:calc(var(--u)*.6);font-size:min(calc(var(--u)*3.6),11cqh);font-weight:800;height:0;transition:height 1.2s cubic-bezier(.3,1.4,.5,1)}
+.step .nm{flex:0 0 auto;font-size:min(calc(var(--u)*2.2),10cqh);font-weight:800;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step .av{flex:0 0 auto;width:var(--a);height:var(--a);margin-top:calc(var(--a)*.55)}.step .av .face{font-size:calc(var(--a)*.46)}
 .av{position:relative;width:calc(var(--u)*9);height:calc(var(--u)*9)}
 .av .face{width:100%;height:100%;border-radius:50%;border:calc(var(--u)*.3) solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:calc(var(--u)*4)}
 .av .hat{position:absolute;left:18%;top:-52%;width:64%;height:auto;overflow:visible}
-.others{display:flex;flex-direction:column;gap:calc(var(--u)*1);align-self:center;font-size:calc(var(--u)*1.8);font-weight:600}
+.others{display:flex;flex-direction:column;gap:calc(var(--u)*1);align-self:center;font-size:calc(var(--u)*1.8);font-weight:600;flex:0 0 auto}
 /* participació */
-.ring{position:relative;width:calc(var(--u)*18);height:calc(var(--u)*18);flex:0 0 auto}
+.ring{position:relative;width:calc(var(--u)*18);height:calc(var(--u)*18);flex:0 0 auto;align-self:center}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:14}
 .ring .val{stroke:var(--pink);stroke-linecap:round;transition:stroke-dashoffset 1.6s cubic-bezier(.3,1.2,.5,1)}
 .ring .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .ring b{font-size:calc(var(--u)*4.6);font-weight:800;line-height:1;letter-spacing:-.04em}
 .ring small{font-size:calc(var(--u)*1.15);font-weight:600}
-.players{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--u)*1.6) calc(var(--u)*2.4);flex:1;align-content:center;min-height:0}
-.pl{display:flex;align-items:center;gap:calc(var(--u)*1.2);min-width:0;padding-top:calc(var(--u)*2.2)}
-.pl .av{width:calc(var(--u)*4.6);height:calc(var(--u)*4.6);flex:0 0 auto}
-.pl .av .face{font-size:calc(var(--u)*2.1)}
-.pl .meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(var(--u)*.5)}
-.pl .meta b{font-size:calc(var(--u)*2);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mini{height:calc(var(--u)*1.4);border:calc(var(--u)*.2) solid var(--ink);border-radius:999px;background:var(--cream);overflow:hidden}
+.players{--cols:3;--rows:3;container-type:size;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));column-gap:calc(var(--u)*2.4);flex:1;align-self:stretch;min-height:0;min-width:0}
+/* --s: mida de l'avatar, limitada perquè totes les files hi càpiguen (el barret ocupa ~mitja mida a sobre) */
+.pl{--s:min(calc(var(--u)*4.6),calc(100cqh / var(--rows) * .55),calc(100cqw / var(--cols) * .28));display:flex;align-items:center;gap:calc(var(--s)*.26);min-width:0;padding-top:calc(var(--s)*.45)}
+.pl .av{width:var(--s);height:var(--s);flex:0 0 auto}
+.pl .av .face{font-size:calc(var(--s)*.46)}
+.pl .meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(var(--s)*.11)}
+.pl .meta b{font-size:calc(var(--s)*.44);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini{height:calc(var(--s,var(--u)*4.6)*.3);border:calc(var(--u)*.2) solid var(--ink);border-radius:999px;background:var(--cream);overflow:hidden}
 .mini i{display:block;height:100%;background:var(--mint);width:0;transition:width 1.2s ease}
 .pl.done .mini i{background:var(--pink)}
 /* compte enrere */
@@ -100,10 +101,10 @@ h1.xl{font-size:calc(var(--u)*4.6)}
 .count div:last-child b{color:var(--pink)}
 .count small{font-size:calc(var(--u)*1.9);font-weight:600;color:var(--yellow)}
 /* bloquejades */
-.locks{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--u)*34),1fr));gap:calc(var(--u)*1.4);width:100%}
+.locks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(var(--u)*44)),1fr));gap:calc(var(--u)*1.4);width:100%}
 .lock{display:flex;align-items:center;gap:calc(var(--u)*1.2);background:var(--cream);border:calc(var(--u)*.22) dashed var(--ink);border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*1.2) calc(var(--u)*1.6);font-size:calc(var(--u)*1.8);font-weight:600}
 .lock svg{flex:0 0 auto;width:calc(var(--u)*2.6);height:calc(var(--u)*2.6)}
-.lock .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lock .t{flex:1;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .lock .need{font-weight:800;white-space:nowrap}
 .big-num{font-size:calc(var(--u)*18);font-weight:800;line-height:.9;letter-spacing:-.06em}
 /* opcions: rànquing horitzontal, barres proporcionals al total de respostes */
@@ -112,7 +113,7 @@ h1.xl{font-size:calc(var(--u)*4.6)}
 .rk .pos{width:calc(var(--u)*4.4);height:calc(var(--u)*4.4);flex:0 0 auto;border-radius:50%;border:calc(var(--u)*.25) solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:calc(var(--u)*2)}
 .rk .track{flex:1;height:calc(var(--u)*4.4);background:var(--cream);border:calc(var(--u)*.25) solid var(--ink);border-radius:calc(var(--u)*1.2);overflow:hidden;position:relative}
 .rk .fill{position:absolute;inset:0 auto 0 0;width:0;border-right:calc(var(--u)*.25) solid var(--ink);transition:width 1.3s cubic-bezier(.3,1.3,.5,1)}
-.rk .nm{position:absolute;left:calc(var(--u)*1.4);top:50%;transform:translateY(-50%);font-size:calc(var(--u)*2.2);font-weight:800;white-space:nowrap}
+.rk .nm{position:absolute;left:calc(var(--u)*1.4);right:calc(var(--u)*8);top:50%;transform:translateY(-50%);font-size:calc(var(--u)*2.2);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rk .pc{position:absolute;right:calc(var(--u)*1.4);top:50%;transform:translateY(-50%);font-size:calc(var(--u)*2.2);font-weight:800}
 .rk.first .track{box-shadow:calc(var(--u)*.4) calc(var(--u)*.4) 0 var(--ink)}
 /* temporitzador */
@@ -122,6 +123,31 @@ h1.xl{font-size:calc(var(--u)*4.6)}
 .dots i{width:calc(var(--u)*1);height:calc(var(--u)*1);border-radius:50%;background:var(--white);border:calc(var(--u)*.18) solid var(--ink)}
 .dots i.on{background:var(--pink);width:calc(var(--u)*3);border-radius:999px}
 .banner{position:fixed;left:50%;bottom:calc(var(--u)*1);transform:translateX(-50%);background:var(--ink);color:var(--yellow);font-weight:800;font-size:calc(var(--u)*1.4);border-radius:999px;padding:calc(var(--u)*.6) calc(var(--u)*1.6)}
+/* pantalles verticals (mòbil, tauleta dreta): escala més gran i contingut apilat */
+@media (max-aspect-ratio:4/5){
+  :root{--u:min(1.9vw,1.25vh)}
+  .slide{padding:calc(var(--u)*2.6) calc(var(--u)*2.8)}
+  h1{max-width:100%}
+  .body{flex-direction:column;align-items:stretch;gap:calc(var(--u)*2.4)}
+  .body.part{justify-content:flex-start}
+  .median{width:auto}
+  .hist{min-height:calc(var(--u)*20)}
+  .podium{height:auto;flex:1}
+  .others{flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:calc(var(--u)*1.6)}
+  .count{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .count b{font-size:calc(var(--u)*11)}
+  .split{margin:auto 0}
+  .split .bar div{font-size:calc(var(--u)*3.2);padding:0 calc(var(--u)*1.4)}
+}
+/* pantalles estretes: la barra superior passa a dues files */
+@media (max-aspect-ratio:4/5),(max-width:600px){
+  .top{flex-wrap:wrap;row-gap:8px}
+  .brand svg{width:36px;height:34px}
+  .tools{width:100%;justify-content:flex-end}
+  .tools .pill{font-size:12px;padding:6px 10px}
+  #status{margin-right:auto}
+  .tbtn{min-width:40px;min-height:40px}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -179,9 +205,9 @@ const $stage = document.getElementById('stage'), $bar = document.getElementById(
 
 /* ---------- dades de demostració ---------- */
 function demoData() {
-  const names = ['Roger','Carla','Guillem','Bet','David','Maria','Marina','Anna','Arola'];
-  const ans = [7, 7, 5, 7, 3, 6, 2, 7, 4];
-  return { ok: true, total: 7, minAnswers: 1, lastUpdate: new Date(Date.now() - 4 * 60000).toISOString(),
+  const names = ['Roger','Carla','Guillem','Bet','David','Maria','Marina','Anna','Arola','Loren','Xavi','Alba'];
+  const ans = [8, 8, 5, 8, 3, 6, 2, 8, 4, 0, 1, 6];
+  return { ok: true, total: 8, minAnswers: 1, lastUpdate: new Date(Date.now() - 4 * 60000).toISOString(),
     deadline: '2027-01-01T22:59:59.000Z', now: new Date().toISOString(),
     players: names.map((n, i) => ({ name: n, answered: ans[i] })),
     questions: [
@@ -191,7 +217,8 @@ function demoData() {
       { id:'4', type:'sino', cat:'Castells', text:'Sarrià descarregarà el 4d8?', n:6, si:3, no:3 },
       { id:'5', type:'numero', cat:'Esport', text:'Quants trofeus oficials guanyarà el Barça masculí?', unit:'trofeus', n:6, median:2, lo:0, hi:6, buckets:[0,1,1,3,0,1,0,0,0,0], values:[1,2,2,2,2,4] },
       { id:'6', type:'numero', cat:'Amics', text:'Quants dels presents es canviaran de feina?', unit:'persones', n:0, hidden:true },
-      { id:'7', type:'opcions', cat:'Castells', text:"Quina colla estarà en primera posició del baròmetre casteller a finals d'any?", n:6, votes:{ 'Vilafranca':3, 'Jove de Tarragona':2, 'Vella de Valls':1 } }
+      { id:'7', type:'opcions', cat:'Castells', text:"Quina colla estarà en primera posició del baròmetre casteller a finals d'any?", n:6, votes:{ 'Vilafranca':3, 'Jove de Tarragona':2, 'Vella de Valls':1 } },
+      { id:'8', type:'persona', cat:'Colla', text:'Qui serà el primer de la colla a tenir un fill?', n:9, votes:{ 'Guillem':3, 'Marina':2, 'Loren':2, 'Xavi':1, 'Bet':1 } }
     ] };
 }
 
@@ -251,6 +278,11 @@ function histo(vals) {
   return { lo, hi: lo + n * step, step, buckets, unit1: ints && step === 1 };
 }
 
+function gridFor(n) {
+  const portrait = innerWidth / innerHeight <= 0.8;
+  const cols = portrait ? (n <= 4 ? 1 : n <= 10 ? 2 : 3) : (n <= 4 ? 2 : n <= 9 ? 3 : n <= 16 ? 4 : 5);
+  return `--cols:${cols};--rows:${Math.max(1, Math.ceil(n / cols))}`;
+}
 function avatar(name, cls = '') {
   const i = Math.max(0, D.players.findIndex(p => p.name === name));
   return `<div class="av ${cls}">${HAT}<div class="face" style="background:${DOTS[i % DOTS.length]}">${ini(name)}</div></div>`;
@@ -265,18 +297,18 @@ const R = {
     const C = 2 * Math.PI * 80;
     return { html: `<div class="head"><span class="cat" style="background:var(--mint)">Participació</span><span class="kicker">${done} de ${D.players.length} ja ho tenen tot</span></div>
       <h1>Com va la colla?</h1>
-      <div class="body" style="justify-content:flex-start">
+      <div class="body part" style="justify-content:flex-start">
         <div class="ring"><svg viewBox="0 0 180 180"><circle cx="90" cy="90" r="80" stroke="#FFF6C2"/><circle cx="90" cy="90" r="80" stroke="#1A1033" stroke-width="18" opacity=".12"/><circle class="val" cx="90" cy="90" r="80" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C * (1 - pct)}"/></svg>
           <div class="center"><b>${Math.round(pct * 100)}%</b><small>${got} de ${tot} prediccions</small></div></div>
-        <div class="players">${D.players.map(p => `<div class="pl ${p.answered >= D.total ? 'done' : ''}">${avatar(p.name)}<div class="meta"><b>${esc(p.name)}</b><div class="mini"><i data-w="${Math.round(p.answered / D.total * 100)}%"></i></div></div></div>`).join('')}</div>
+        <div class="players" style="${gridFor(D.players.length)}">${D.players.map(p => `<div class="pl ${p.answered >= D.total ? 'done' : ''}">${avatar(p.name)}<div class="meta"><b>${esc(p.name)}</b><div class="mini"><i data-w="${Math.round(p.answered / D.total * 100)}%"></i></div></div></div>`).join('')}</div>
       </div>` };
   },
   sino(q, kicker) {
-    const p = Math.round(q.si / q.n * 100);
+    const p = Math.round(q.si / q.n * 100), mn = innerWidth / innerHeight <= 0.8 ? 28 : 14;   // amplada mínima perquè el text hi càpiga
     const v = p >= 70 ? 'La colla ho té clar: <em>SÍ</em>' : p <= 30 ? 'La colla ho té clar: <em>NO</em>' : Math.abs(p - 50) <= 10 ? 'Empat tècnic: <em>tot obert</em>' : p > 50 ? 'Guanya el <em>SÍ</em>, però no de molt' : 'Guanya el <em>NO</em>, però no de molt';
     return { html: `<div class="head">${catTag(q)}<span class="kicker">${kicker || 'Sí o no'}</span></div><h1>${esc(q.text)}</h1>
       <div class="body"><div class="split">
-        <div class="bar">${p === 0 ? '' : `<div class="si" data-w="${p === 100 ? 100 : Math.max(p, 14)}%">SÍ ${p}%</div>`}${p === 100 ? '' : `<div class="no${p === 0 ? ' solo' : ''}" data-w="${p === 0 ? 100 : Math.max(100 - p, 14)}%">${100 - p}% NO</div>`}</div>
+        <div class="bar">${p === 0 ? '' : `<div class="si" data-w="${p === 100 ? 100 : Math.max(p, mn)}%">SÍ ${p}%</div>`}${p === 100 ? '' : `<div class="no${p === 0 ? ' solo' : ''}" data-w="${p === 0 ? 100 : Math.max(100 - p, mn)}%">${100 - p}% NO</div>`}</div>
         <p class="verdict">${v}</p></div></div>${foot(q)}` };
   },
   numero(q) {
@@ -297,12 +329,12 @@ const R = {
     const order = [top[1], top[0], top[2]].filter(Boolean), cols = ['#3DD9A4', '#FF5C93', '#9FD8FF'], place = { 0: 1, 1: 0, 2: 2 };
     const pos = top.length === 1 ? [0] : top.length === 2 ? [1, 0] : [1, 0, 2];
     return { html: `<div class="head">${catTag(q)}<span class="kicker">El podi de la colla</span></div><h1>${esc(q.text)}</h1>
-      <div class="body"><div class="podium">${order.map((e, k) => { const rank = pos[k]; return `<div class="step">${avatar(e[0])}<span class="nm">${esc(e[0])}</span><div class="blk" style="background:${rank === 0 ? '#FF5C93' : cols[k % 3]}" data-h="calc(var(--u)*${(3.5 + 4.5 * e[1] / max).toFixed(1)})">${rank + 1}</div></div>`; }).join('')}</div>
+      <div class="body"><div class="podium">${order.map((e, k) => { const rank = pos[k]; return `<div class="step">${avatar(e[0])}<span class="nm">${esc(e[0])}</span><div class="blk" style="background:${rank === 0 ? '#FF5C93' : cols[k % 3]}" data-h="${Math.round(16 + 30 * e[1] / max)}%">${rank + 1}</div></div>`; }).join('')}</div>
         ${arr.length > 3 ? `<div class="others"><span>També surten:</span>${arr.slice(3).map(e => `<span>${esc(e[0])}</span>`).join('')}</div>` : ''}</div>${foot(q)}` };
   },
   opcions(q) {
     const arr = Object.entries(q.votes).sort((a, b) => b[1] - a[1]), max = arr[0] ? arr[0][1] : 1;
-    const cols = ['#FF5C93', '#3DD9A4', '#6B3BFF', '#FFB86B', '#9FD8FF', '#C9B6FF'];
+    const cols = ['#FF5C93', '#3DD9A4', '#C9B6FF', '#FFB86B', '#9FD8FF', '#FF8A7A'];
     return { html: `<div class="head">${catTag(q)}<span class="kicker">El rànquing de la colla</span></div><h1>${esc(q.text)}</h1>
       <div class="body"><div class="rank">${arr.slice(0, 5).map((e, k) => `<div class="rk ${k === 0 ? 'first' : ''}"><span class="pos" style="background:${k === 0 ? '#FFE14D' : '#fff'}">${k + 1}</span>
         <div class="track"><div class="fill" style="background:${cols[k % cols.length]}" data-w="${Math.round(e[1] / q.n * 100)}%"></div><span class="nm">${esc(e[0])}</span><span class="pc">${Math.round(e[1] / q.n * 100)}%</span></div></div>`).join('')}</div></div>${foot(q)}` };
@@ -316,7 +348,7 @@ const R = {
     const h = D.questions.filter(q => q.hidden);
     return { html: `<div class="head"><span class="cat" style="background:var(--cream)">Encara en secret</span><span class="kicker">${D.minAnswers > 1 ? `Calen ${D.minAnswers} respostes per ensenyar res` : 'Esperant la primera resposta'}</span></div>
       <h1>${h.length} ${h.length === 1 ? 'pregunta encara no té' : 'preguntes encara no tenen'} ${D.minAnswers > 1 ? 'prou respostes' : 'cap resposta'}</h1>
-      <div class="body" style="align-items:flex-start"><div class="locks">${h.map(q => `<div class="lock">${LOCK}<span class="t">${esc(q.text)}</span>${D.minAnswers > 1 ? `<span class="need">${q.n}/${D.minAnswers}</span>` : ''}</div>`).join('')}</div></div>
+      <div class="body" style="align-items:flex-start;justify-content:flex-start"><div class="locks">${h.map(q => `<div class="lock">${LOCK}<span class="t">${esc(q.text)}</span>${D.minAnswers > 1 ? `<span class="need">${q.n}/${D.minAnswers}</span>` : ''}</div>`).join('')}</div></div>
       <div class="foot"><span>Respon al mòbil per desbloquejar-les</span><span></span></div>` };
   }
 };
@@ -381,6 +413,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'f') document.getElementById('fs').click();
 });
 
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (slides.length) show(cur); }, 250); });
 setInterval(tick, 1000);
 setInterval(() => { load(); }, REFRESH_SECS * 1000);
 setInterval(status, 30000);
