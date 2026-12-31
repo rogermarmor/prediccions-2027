@@ -248,8 +248,8 @@ function countdownHTML() {
 
 /* ---------- vistes ---------- */
 function render() {
-  if (S.view !== 'error' && S.view !== 'loading' && locked()) S.view = 'locked';
-  const v = { loading: vLoading, error: vError, intro: vIntro, card: vCard, summary: vSummary, done: vDone, locked: vLocked }[S.view];
+  if (!['error', 'loading', 'waiting'].includes(S.view) && locked()) S.view = 'locked';
+  const v = { loading: vLoading, error: vError, intro: vIntro, card: vCard, summary: vSummary, done: vDone, locked: vLocked, waiting: vWaiting }[S.view];
   $app.innerHTML = v();
   if (S.view === 'card') wireCard();
 }
@@ -355,6 +355,15 @@ function vDone() {
   <button class="big" data-act="summary">Revisa les respostes</button>`;
 }
 
+function vWaiting() {
+  return `<div class="hero" style="text-align:center;align-items:center">
+    <div class="bigav avatar wiggle">${I.hat(60,56)}<div class="face">${initial(S.player.name)}</div></div>
+    <h1 class="title" style="font-size:44px">Hola, ${esc(S.player.name)}!</h1>
+    <span class="chip">${I.lock()}Encara bloquejat</span>
+    <p class="sub" style="margin:0">Les prediccions s'obriran d'aquí poc. No tanquis la pàgina: s'obrirà sola.</p>
+  </div>`;
+}
+
 function vLocked() {
   return `<header class="top"><div class="me">${avatarHTML()}<div><small>Hola, ${esc(S.player.name)}</small><b>Prediccions 2027</b></div></div><span class="chip">${I.lock()}Tancat</span></header>
   <div><h1 class="title">Prediccions tancades</h1><p class="sub">Ens veiem el 31 de desembre de 2027 per veure qui l'ha encertat!</p></div>
@@ -410,7 +419,7 @@ function swipeColor(dx) {
 
 function goTo(i, dir = 'next') {
   const card = document.getElementById('card');
-  const go = () => { S.idx = i; S.numDraft = null; S.enterAnim = dir === 'prev' ? 'enter-back' : 'enter'; S.view = 'card'; render(); };
+  const go = () => { if (S.view === 'waiting') return; S.idx = i; S.numDraft = null; S.enterAnim = dir === 'prev' ? 'enter-back' : 'enter'; S.view = 'card'; render(); };
   if (card && S.view === 'card') {
     card.style.transform = '';
     card.classList.add(dir === 'prev' ? 'out-left' : (dir === 'left' ? 'out-left' : (dir === 'right' ? 'out-right' : 'out-up')));
@@ -419,6 +428,7 @@ function goTo(i, dir = 'next') {
 }
 
 function advance(exitDir, editing = false) {
+  if (S.view === 'waiting') return;
   const t = S.questions.length;
   // si s'està canviant una resposta ja feta, passa a la pregunta següent (en ordre)
   if (editing && S.idx + 1 < t) return goTo(S.idx + 1, exitDir);
@@ -434,7 +444,7 @@ function advance(exitDir, editing = false) {
   // totes respostes
   const card = document.getElementById('card');
   if (card) { card.classList.add(exitDir === 'left' ? 'out-left' : (exitDir === 'right' ? 'out-right' : 'out-up')); }
-  setTimeout(() => { S.view = 'done'; render(); burst(); }, card ? 280 : 0);
+  setTimeout(() => { if (S.view === 'waiting') return; S.view = 'done'; render(); burst(); }, card ? 280 : 0);
 }
 
 async function answer(val, fromSwipe = false) {
@@ -465,9 +475,11 @@ async function save(qid, val, before) {
     S.saveErr = true;
     if (before === undefined) delete S.answers[qid]; else S.answers[qid] = before;
     if (String(e.message) === 'tancat') { S.deadline = new Date(0); }
+    if (String(e.message) === 'bloquejat') S.shut = true;
   } finally {
     S.saving--; refreshChip();
     if (S.saveErr) render();
+    if (S.shut) { S.shut = false; S.saveErr = false; S.view = 'waiting'; render(); waitOpen(); }
   }
 }
 
@@ -536,8 +548,21 @@ setInterval(() => {
     const p = parts(S.deadline - now());
     document.querySelectorAll('[data-countdown] [data-u]').forEach(el => { const u = el.dataset.u; el.textContent = u === 'd' ? p.d : pad(p[u]); });
   }
-  if (S.view !== 'locked' && S.view !== 'loading' && S.view !== 'error' && locked()) render();
+  if (!['locked', 'loading', 'error', 'waiting'].includes(S.view) && locked()) render();
 }, 1000);
+
+/* ---------- espera fins que s'obre des de la dashboard ---------- */
+let waitTimer = null;
+function waitOpen() {
+  clearTimeout(waitTimer);
+  waitTimer = setTimeout(async () => {
+    try {
+      const j = await fetch(`${API_URL}?action=estat`).then(r => r.json());
+      if (j.ok && j.open) { await boot(); if (S.view === 'waiting' || S.view === 'error') waitOpen(); else burst(); return; }
+    } catch (e) {}
+    waitOpen();
+  }, 5000 + Math.random() * 2000);
+}
 
 /* ---------- arrencada ---------- */
 async function boot() {
@@ -548,6 +573,7 @@ async function boot() {
       const r = await fetch(`${API_URL}?action=init&u=${encodeURIComponent(token)}`);
       const j = await r.json();
       if (!j.ok) { S.view = 'error'; S.error = j.error === 'token' ? 'Aquest enllaç no és vàlid.' : "No s'han pogut carregar les preguntes."; return render(); }
+      if (j.open === false) { Object.assign(S, { demo: false, token, player: j.player, view: 'waiting' }); render(); waitOpen(); return; }
       Object.assign(S, { demo: false, token, player: j.player, players: j.players, questions: j.questions, answers: j.answers || {} });
       S.deadline = new Date(j.deadline || DEADLINE_FALLBACK);
       if (j.now) S.skew = new Date(j.now) - Date.now();

@@ -12,10 +12,29 @@
 const DEADLINE = new Date('2027-01-01T23:59:59+01:00');   // després d'això no es pot desar res
 const APP_URL = '';   // opcional: l'URL de la web (per generar els enllaços personals)
 
+/* ---------- porta: bloquejat fins que s'obre des de la dashboard ----------
+ * L'estat i el PIN es guarden a les propietats de l'script, mai al codi (el repositori és públic).
+ * El PIN es veu al full: menú Prediccions > Mostra el PIN de la dashboard.
+ */
+function props() { return PropertiesService.getScriptProperties(); }
+function isOpen() { return props().getProperty('OBERT') === 'si'; }
+function waiting() { return !isOpen() && new Date() <= DEADLINE; }
+function getPin() {
+  let p = props().getProperty('PIN');
+  if (!p) { p = String(Math.floor(100000 + Math.random() * 900000)); props().setProperty('PIN', p); }
+  return p;
+}
+function setOpen(pin, open) {
+  if (String(pin || '').trim() !== getPin()) { Utilities.sleep(1000); return { ok: false, error: 'pin' }; }
+  props().setProperty('OBERT', open === true ? 'si' : 'no');
+  return { ok: true, open: open === true };
+}
+
 function doGet(e) {
   const p = (e && e.parameter) || {};
   if (p.action === 'init') return json(init(p.u));
   if (p.action === 'stats') return json(stats());
+  if (p.action === 'estat') return json({ ok: true, open: !waiting() });
   return json({ ok: false, error: 'accio' });
 }
 
@@ -63,7 +82,8 @@ function stats() {
     ok: true,
     players: names.map(n => ({ name: n, answered: perPlayer[n] })),
     total: qs.length,
-    questions: out,
+    open: !waiting(),
+    questions: waiting() ? [] : out,   // bloquejat: no s'ensenya cap pregunta
     minAnswers: MIN_RESPOSTES,
     lastUpdate: last ? last.toISOString() : null,
     deadline: DEADLINE.toISOString(),
@@ -75,6 +95,7 @@ function doPost(e) {
   let b;
   try { b = JSON.parse(e.postData.contents); } catch (err) { return json({ ok: false, error: 'json' }); }
   if (b.action === 'save') return json(save(b.u, b.qid, b.value));
+  if (b.action === 'porta') return json(setOpen(b.pin, b.open));
   return json({ ok: false, error: 'accio' });
 }
 
@@ -82,12 +103,14 @@ function doPost(e) {
 function init(token) {
   const pl = findPlayer(token);
   if (!pl) return { ok: false, error: 'token' };
+  if (waiting()) return { ok: true, open: false, player: { name: pl.nom }, deadline: DEADLINE.toISOString(), now: new Date().toISOString() };
   const answers = {};
   rows('Respostes').forEach(r => {
     if (String(r.token) === String(token)) answers[String(r.pregunta)] = r.valor;
   });
   return {
     ok: true,
+    open: true,
     player: { name: pl.nom },
     players: players().map(n => ({ name: n })),
     questions: questions(),
@@ -100,6 +123,7 @@ function init(token) {
 /* ---------- escriptura ---------- */
 function save(token, qid, value) {
   if (new Date() > DEADLINE) return { ok: false, error: 'tancat' };
+  if (!isOpen()) return { ok: false, error: 'bloquejat' };
   const pl = findPlayer(token);
   if (!pl) return { ok: false, error: 'token' };
   const q = questions().find(x => x.id === String(qid));
@@ -169,7 +193,11 @@ function json(o) {
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Prediccions')
     .addItem('Genera tokens i enllaços', 'generaTokens')
+    .addItem('Mostra el PIN de la dashboard', 'mostraPin')
     .addToUi();
+}
+function mostraPin() {
+  SpreadsheetApp.getUi().alert('PIN per obrir o bloquejar les prediccions des de la dashboard: ' + getPin());
 }
 function generaTokens() {
   const sh = sheet('Jugadors');
