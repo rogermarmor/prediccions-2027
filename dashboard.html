@@ -123,17 +123,15 @@ h1.xl{font-size:calc(var(--u)*4.6)}
 .gate h1{font-size:calc(var(--u)*4.6);max-width:100%}
 .gate p{font-size:calc(var(--u)*2);font-weight:600;color:var(--ink2)}
 .go{min-height:48px;background:var(--pink);border:calc(var(--u)*.3) solid var(--ink);border-radius:calc(var(--u)*1.8);box-shadow:calc(var(--u)*.5) calc(var(--u)*.5) 0 var(--ink);padding:calc(var(--u)*1.2) calc(var(--u)*3.4);font-size:max(18px,calc(var(--u)*2.8));font-weight:800}
-#pinDlg{margin:auto;width:min(92vw,380px);background:var(--white);color:var(--ink);border:3px solid var(--ink);border-radius:24px;box-shadow:6px 6px 0 var(--ink);padding:24px}
-#pinDlg::backdrop{background:rgba(26,16,51,.55)}
-#pinDlg form{display:flex;flex-direction:column;gap:14px}
-#pinDlg h2{font-size:24px;line-height:1.1;font-weight:800}
-#pinDlg label{font-size:15px;font-weight:600}
-#pinDlg input{width:100%;margin-top:6px;height:54px;border:3px solid var(--ink);border-radius:16px;text-align:center;font:800 26px 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:.2em;color:var(--ink)}
-#pinDlg .err{min-height:20px;font-size:14px;font-weight:600;color:#B3003C}
-#pinDlg .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#pinDlg .row button{height:50px;border:3px solid var(--ink);border-radius:16px;background:var(--white);font-size:17px;font-weight:800}
-#pinDlg .row .ok{background:var(--pink)}
-#pinDlg button:disabled{opacity:.5}
+#gateDlg{margin:auto;width:min(92vw,380px);background:var(--white);color:var(--ink);border:3px solid var(--ink);border-radius:24px;box-shadow:6px 6px 0 var(--ink);padding:24px}
+#gateDlg::backdrop{background:rgba(26,16,51,.55)}
+#gateDlg form{display:flex;flex-direction:column;gap:14px}
+#gateDlg h2{font-size:24px;line-height:1.1;font-weight:800}
+#gateDlg .err{min-height:20px;font-size:14px;font-weight:600;color:#B3003C}
+#gateDlg .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#gateDlg .row button{height:50px;border:3px solid var(--ink);border-radius:16px;background:var(--white);font-size:17px;font-weight:800}
+#gateDlg .row .ok{background:var(--pink)}
+#gateDlg button:disabled{opacity:.5}
 /* temporitzador */
 .timer{height:calc(var(--u)*1.1);background:var(--white);border:calc(var(--u)*.22) solid var(--ink);border-radius:999px;overflow:hidden}
 .timer i{display:block;height:100%;width:0;background:var(--ink)}
@@ -199,11 +197,10 @@ h1.xl{font-size:calc(var(--u)*4.6)}
   <div class="dots" id="dots" aria-hidden="true"></div>
 </div>
 
-<dialog id="pinDlg"><form id="pinForm">
-  <h2 id="pinTitle"></h2>
-  <label>PIN<input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" required></label>
-  <div class="err" id="pinErr" role="alert"></div>
-  <div class="row"><button type="button" id="pinNo">Cancel·la</button><button type="submit" class="ok" id="pinOk"></button></div>
+<dialog id="gateDlg"><form id="gateForm">
+  <h2 id="gateTitle"></h2>
+  <div class="err" id="gateErr" role="alert"></div>
+  <div class="row"><button type="button" id="gateNo">Cancel·la</button><button type="submit" class="ok" id="gateOk"></button></div>
 </form></dialog>
 
 <script>
@@ -386,8 +383,7 @@ const R = {
     const h = D.questions.filter(q => q.hidden);
     return { html: `<div class="head"><span class="cat" style="background:var(--cream)">Encara en secret</span><span class="kicker">${D.minAnswers > 1 ? `Calen ${D.minAnswers} respostes per ensenyar res` : 'Esperant la primera resposta'}</span></div>
       <h1>${h.length} ${h.length === 1 ? 'pregunta encara no té' : 'preguntes encara no tenen'} ${D.minAnswers > 1 ? 'prou respostes' : 'cap resposta'}</h1>
-      <div class="body" style="align-items:flex-start;justify-content:flex-start"><div class="locks">${h.map(q => `<div class="lock">${LOCK}<span class="t">${esc(q.text)}</span>${D.minAnswers > 1 ? `<span class="need">${q.n}/${D.minAnswers}</span>` : ''}</div>`).join('')}</div></div>
-      <div class="foot"><span>Respon al mòbil per desbloquejar-les</span><span></span></div>` };
+      <div class="body" style="align-items:flex-start;justify-content:flex-start"><div class="locks">${h.map(q => `<div class="lock">${LOCK}<span class="t">${esc(q.text)}</span>${D.minAnswers > 1 ? `<span class="need">${q.n}/${D.minAnswers}</span>` : ''}</div>`).join('')}</div></div>` };
   }
 };
 
@@ -445,24 +441,24 @@ $pause.onclick = () => {
   $pause.innerHTML = paused ? '<svg viewBox="0 0 24 24" fill="#1A1033"><path d="M7 5l12 7-12 7z"/></svg>' : '<svg viewBox="0 0 24 24" fill="#1A1033"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
 };
 document.getElementById('fs').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} };
-/* ---------- obrir / bloquejar amb PIN ---------- */
-const $dlg = document.getElementById('pinDlg'), $pin = document.getElementById('pin'), $perr = document.getElementById('pinErr'), $pok = document.getElementById('pinOk');
+/* ---------- obrir / bloquejar, amb confirmació ---------- */
+const $dlg = document.getElementById('gateDlg'), $perr = document.getElementById('gateErr'), $pok = document.getElementById('gateOk');
 let wantOpen = true;
-function askPin(open) {
-  wantOpen = open; $pin.value = ''; $perr.textContent = '';
-  document.getElementById('pinTitle').textContent = open ? 'Obrir les prediccions?' : 'Bloquejar les prediccions?';
+function askGate(open) {
+  wantOpen = open; $perr.textContent = '';
+  document.getElementById('gateTitle').textContent = open ? 'Obrir les prediccions?' : 'Bloquejar les prediccions?';
   $pok.textContent = open ? 'Obre' : 'Bloqueja';
-  $dlg.showModal(); $pin.focus();
+  $dlg.showModal(); $pok.focus();
 }
-$stage.addEventListener('click', e => { if (e.target.closest('[data-gate]')) askPin(true); });
-document.getElementById('shut').onclick = () => askPin(false);
-document.getElementById('pinNo').onclick = () => $dlg.close();
-document.getElementById('pinForm').onsubmit = async e => {
+$stage.addEventListener('click', e => { if (e.target.closest('[data-gate]')) askGate(true); });
+document.getElementById('shut').onclick = () => askGate(false);
+document.getElementById('gateNo').onclick = () => $dlg.close();
+document.getElementById('gateForm').onsubmit = async e => {
   e.preventDefault(); $pok.disabled = true; $perr.textContent = '';
   try {
-    const j = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'porta', pin: $pin.value, open: wantOpen }) }).then(r => r.json());
+    const j = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'porta', open: wantOpen }) }).then(r => r.json());
     if (j.ok) { $dlg.close(); await load(); }
-    else { $perr.textContent = j.error === 'pin' ? 'Aquest PIN no és correcte.' : "No s'ha pogut canviar."; $pin.select(); }
+    else $perr.textContent = "No s'ha pogut canviar.";
   } catch (err) { $perr.textContent = "No s'ha pogut connectar. Torna-ho a provar."; }
   $pok.disabled = false;
 };
