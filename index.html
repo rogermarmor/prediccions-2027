@@ -181,7 +181,7 @@ const S = {
   view: 'loading', idx: 0, saving: 0, saveErr: false, numDraft: null, busy: false, error: ''
 };
 const CAT_COLORS = { 'Esport':'#3DD9A4','Colla':'#FF5C93','Món':'#FFE14D','Clima':'#9FD8FF','Festa':'#FFB86B','Tecnologia':'#C9B6FF','Castells':'#FF8A7A','Amics':'#FF5C93' };
-const DOT_COLORS = ['#FF5C93','#3DD9A4','#6B3BFF','#FFB86B','#9FD8FF','#FFE14D','#C9B6FF','#FF8A7A'];
+const DOT_COLORS = ['#FF5C93','#3DD9A4','#8F6BFF','#FF9F2E','#8FD6FF','#FFE14D','#D9CCFF','#E8452C','#2F8CFF','#B4E33D','#FFC9DC','#C98A4B','#12A3A8','#E05CF0','#C4C4CC','#FFFFFF'];
 const $app = document.getElementById('app');
 
 /* ---------- utilitats ---------- */
@@ -199,6 +199,8 @@ function fmtAnswer(q, v) {
   return String(v);
 }
 function catColor(c) { return CAT_COLORS[c] || '#FFFFFF'; }
+/* el color de l'avatar propi és el mateix que té a la dashboard */
+function myFace() { return S.player && S.players.some(p => p.name === S.player.name) ? ` style="background:${dotColor(S.player.name)};color:var(--ink)"` : ''; }
 function dotColor(name) { const i = S.players.findIndex(p => p.name === name); return DOT_COLORS[(i < 0 ? 0 : i) % DOT_COLORS.length]; }
 function parts(ms) {
   ms = Math.max(0, ms);
@@ -222,7 +224,7 @@ const I = {
 };
 
 function avatarHTML(cls='avatar') {
-  return `<div class="${cls}">${I.hat()}<div class="face">${initial(S.player && S.player.name)}</div></div>`;
+  return `<div class="${cls}">${I.hat()}<div class="face"${myFace()}>${initial(S.player && S.player.name)}</div></div>`;
 }
 function headerHTML(showList = true) {
   let chip;
@@ -264,7 +266,7 @@ function vIntro() {
   const d = S.deadline;
   return `${S.demo ? `<div class="banner">Mode demo: les respostes no es desen</div>` : ''}
   <div class="hero">
-    <div class="bigav avatar">${I.hat(60,56)}<div class="face">${initial(S.player.name)}</div></div>
+    <div class="bigav avatar">${I.hat(60,56)}<div class="face"${myFace()}>${initial(S.player.name)}</div></div>
     <h1 class="title" style="font-size:44px">Hola, ${esc(S.player.name)}!</h1>
     <p class="sub" style="margin:0">Què passarà el 2027? Fes les teves prediccions i les obrirem tots junts per Cap d'Any de l'any que ve.</p>
     <ul class="rules">
@@ -347,7 +349,7 @@ function vSummary() {
 function vDone() {
   return `${headerHTML()}
   <div class="hero" style="text-align:center;align-items:center">
-    <div class="bigav avatar wiggle">${I.hat(60,56)}<div class="face">${initial(S.player.name)}</div></div>
+    <div class="bigav avatar wiggle">${I.hat(60,56)}<div class="face"${myFace()}>${initial(S.player.name)}</div></div>
     <h1 class="title" style="font-size:44px">Totes fetes!</h1>
     <p class="sub" style="margin:0">Ja tens les ${S.questions.length} prediccions. Pots tornar i canviar-les fins l'1 de gener a les 23:59.</p>
   </div>
@@ -357,7 +359,7 @@ function vDone() {
 
 function vWaiting() {
   return `<div class="hero" style="text-align:center;align-items:center">
-    <div class="bigav avatar wiggle">${I.hat(60,56)}<div class="face">${initial(S.player.name)}</div></div>
+    <div class="bigav avatar wiggle">${I.hat(60,56)}<div class="face"${myFace()}>${initial(S.player.name)}</div></div>
     <h1 class="title" style="font-size:44px">Hola, ${esc(S.player.name)}!</h1>
     <span class="chip">${I.lock()}Encara bloquejat</span>
     <p class="sub" style="margin:0">Les prediccions s'obriran d'aquí poc. No tanquis la pàgina: s'obrirà sola.</p>
